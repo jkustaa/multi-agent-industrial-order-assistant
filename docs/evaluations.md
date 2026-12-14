@@ -259,3 +259,64 @@ Both final responses matched the inventory data.
 
 Replace the in-memory inventory data with a SQLite-backed
 repository while preserving the existing tool interface.
+
+## Experiment 005 – SQLite-backed inventory agent
+
+Date: 2026-12-14
+
+### Objective
+
+Verify end-to-end integration between a local language model,
+Strands Agents SDK, Python tools and a SQLite inventory database.
+
+### Architecture
+
+Customer request
+→ Strands Inventory Agent
+→ Python inventory tool
+→ InventoryRepository
+→ Read-only SQLite connection
+→ Verified inventory result
+→ Agent response
+
+### Deterministic integration tests
+
+| Test category | Result |
+|---|---:|
+| Product inventory lookups | 30/30 |
+| Inventory edge cases | 10/10 |
+
+### Agent evaluation
+
+| Product | Expected result | Time | Result |
+|---|---|---:|---|
+| PS-100 | 48 units | 15.03 s | PASS |
+| HMI-070 | 5 units | 13.16 s | PASS |
+| BR-6204 | 180 units | 13.87 s | PASS |
+| BV-050 | Out of stock | 10.86 s | PASS |
+| XYZ-999 | Product not found | 10.31 s | PASS |
+
+### Summary
+
+- Verified tool executions: 5/5
+- Correct product identifiers: 5/5
+- Correct database results: 5/5
+- Manually verified final answer accuracy: 5/5
+- Total agent execution time: 63.22 seconds
+- Average execution time: 12.64 seconds
+
+### Observations
+
+The model successfully distinguished an unknown product
+from an existing product with zero available inventory.
+
+The Finnish inventory request was answered in Finnish despite
+an English response instruction.
+
+### Limitations
+
+The evaluation covers five agent requests and does not
+establish general tool-calling accuracy.
+
+The database contains synthetic development data.
+Concurrent order reservations have not yet been implemented.

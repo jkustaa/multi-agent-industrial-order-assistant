@@ -3,7 +3,7 @@ import logging
 from threading import Lock
 from fastapi.responses import StreamingResponse
 from order_assistant.activity import stream_quote
-from order_assistant import decisions
+from order_assistant import decisions, history
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
@@ -16,6 +16,7 @@ from order_assistant.rag.quotation import policies
 app = FastAPI(title="Industrial Order Assistant", version="0.1.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 app.include_router(decisions.router)
+app.include_router(history.router)
 busy = Lock()
 
 

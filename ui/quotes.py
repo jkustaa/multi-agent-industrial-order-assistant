@@ -3,6 +3,7 @@ from html import escape
 import json
 
 import httpx
+from order_assistant.exports import quote_data, render_pdf
 import streamlit as st
 
 st.set_page_config(page_title="Westbay · Quotes", layout="centered", initial_sidebar_state="collapsed")
@@ -73,6 +74,34 @@ def render_log(slot, events):
         rows.append(f'{item["seconds"]:.2f} s · {name} · {item["status"]}  ')
     slot.markdown("\n".join(rows))
 
+
+if st.radio("Workspace", ["Quote", "Orders"], horizontal=True, label_visibility="collapsed") == "Orders":
+    st.title("Orders")
+    st.caption("Latest 50 confirmed orders · UTC")
+    try:
+        with httpx.Client(timeout=10, trust_env=False) as client:
+            response = client.get("http://127.0.0.1:8000/v1/orders")
+            response.raise_for_status()
+            orders = response.json()
+    except httpx.HTTPError:
+        st.error("Could not load orders. Check FastAPI and the saved totals.")
+        st.stop()
+    if not orders:
+        st.info("No confirmed orders yet.")
+    for order in orders:
+        number = order["order_number"]
+        total = money(order["totals"]["total_incl_vat_cents"])
+        with st.expander(f'{order["approved_at"][:10]} · {order["company_name"]} · {total} · {number[-6:]}'):
+            st.text(number)
+            st.text(f'{order["street_address"]}, {order["postal_code"]} {order["city"]}')
+            for line in order["lines"]:
+                row(line["name"], money(line["net_cents"]), f'{line["sku"]} · {line["quantity"]} pcs')
+            row("Shipping", money(order["delivery_cost_cents"]))
+            row("VAT", money(order["totals"]["vat_cents"]))
+            row("Total incl. VAT", total)
+            st.download_button("Download confirmation PDF", render_pdf(order), number+".pdf",
+                               "application/pdf", key=number)
+    st.stop()
 
 if "draft" not in state:
     st.title("New quote")
@@ -165,7 +194,7 @@ for item in (draft.get("pricing") or {}).get("lines", []):
     sku = item["sku"]
     info = stock[sku]
     row(names.get(sku, sku), money(item["net_cents"]),
-        f'{sku} · {info["requested"]} × {money(item["unit_cents"])} · {item["discount_bps"]/100:g}% off · {info["available"]} in stock')
+        f'{sku} · {info["requested"]} × {money(item["unit_cents"])} · {item["discount_bps"]/100:g}% off · {info["available"]} available at quote time')
 if total:
     row("Shipping", money(total["freight_net_cents"]))
     row(f'VAT ({total["vat_bps"]/100:g}%)', money(total["vat_cents"]))
@@ -183,6 +212,9 @@ with st.expander("Request and sources"):
     st.caption(f'Processing time · {draft["seconds"]:.1f} s')
     st.download_button("Download JSON", json.dumps({k:v for k,v in draft.items() if k != "decision_id"}, ensure_ascii=False, indent=2),
                        "quote.json", "application/json")
+if draft["status"] == "DRAFT_ONLY" and not state.get("receipt"):
+    st.download_button("Download quotation PDF", render_pdf(quote_data(draft, state.email)),
+                       "quotation.pdf", "application/pdf")
 key = draft.get("decision_id")
 if not key:
     st.warning("Restart FastAPI and create a fresh draft to enable decisions.")

@@ -1,4 +1,5 @@
 """Sequential Strands specialists with request-scoped read-only tools."""
+from order_assistant.activity import observe
 import argparse
 import json
 from time import perf_counter
@@ -20,13 +21,17 @@ ROLES = {
 
 
 def specialist(role, action, trace):
+    return observe(role, execute_specialist, role, action, trace)
+
+
+def execute_specialist(role, action, trace):
     name, task = ROLES[role]
     captured = []
     attempts = []
 
     @tool(name=name, description="Read verified data for this request. No arguments.")
     def read_bound_data() -> str:
-        value = action()
+        value = observe(name, action)
         captured.append(value)
         return json.dumps(value, ensure_ascii=False)
 
@@ -102,7 +107,7 @@ def run(message, email="", *, structured_intake=None, delivery_context=None):
             if len(set(codes)) != len(codes):
                 raise ValueError("Multiple references resolve to the same SKU")
             for sku, item in zip(codes, items, strict=True):
-                lookup = retrieve_inventory(sku)
+                lookup = observe("inventory", retrieve_inventory, sku)
                 stock = lookup["inventory"]
                 if stock["status"] != "FOUND" or stock["product_id"] != sku:
                     raise ValueError("Inventory mismatch")

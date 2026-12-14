@@ -1,6 +1,8 @@
 """Local quotation API. Run one worker on loopback."""
 import logging
 from threading import Lock
+from fastapi.responses import StreamingResponse
+from order_assistant.activity import stream_quote
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
@@ -63,3 +65,10 @@ def quote(request: QuoteRequest) -> Draft:
         raise HTTPException(503, "Quotation processing failed") from None
     finally:
         busy.release()
+
+
+
+@app.post("/v1/quotations/stream", response_class=StreamingResponse)
+def stream(request: QuoteRequest):
+    """Stream NDJSON progress followed by one draft or error record."""
+    return stream_quote(quote, request)

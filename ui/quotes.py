@@ -42,6 +42,38 @@ def row(title, value, note=""):
                 f'<strong>{escape(value)}</strong></div>', unsafe_allow_html=True)
 
 
+TASKS = {
+    "orchestrator": "Route request",
+    "document": "Read request",
+    "product": "Match products",
+    "customer": "Find customer",
+    "inventory": "Check availability",
+    "pricing": "Calculate prices",
+    "delivery": "Check shipping terms",
+    "quality_assurance": "Verify draft",
+}
+
+
+def description(item):
+    key = item["event"]
+    label = TASKS.get(key, key)
+    return f'{label} · {item["status"]} · {item["seconds"]:.1f} s'
+
+
+def render_log(slot, events):
+    latest = {item["event"]: item["status"] for item in events}
+    rows = ["Agent | Task | Latest event", "---|---|---"]
+    for key, task in TASKS.items():
+        name = key.replace("_", " ").title()
+        rows.append(f'{name} | {task} | {latest.get(key, "—")}')
+    rows.append("\n**Event log · time from start**\n")
+    for item in events:
+        label = item["event"]
+        name = label.replace("_", " ").title() if label in TASKS else f"`{label}`"
+        rows.append(f'{item["seconds"]:.2f} s · {name} · {item["status"]}  ')
+    slot.markdown("\n".join(rows))
+
+
 if "draft" not in state:
     st.title("New quote")
     st.caption("Paste a customer request in Finnish or English.")
@@ -55,18 +87,36 @@ if "draft" not in state:
             st.error("Enter the customer email and request.")
         else:
             try:
-                with st.spinner("Preparing your quote. This can take a few minutes.", show_time=True):
-                    with httpx.Client(timeout=600, trust_env=False) as client:
-                        response = client.post("http://127.0.0.1:8000/v1/quotations",
-                                               json={"message": state.message, "email": state.email})
-                if response.is_success:
-                    state.draft = response.json()
+                events = []
+                progress = st.empty()
+                with st.expander("Agent activity"):
+                    log = st.empty()
+                progress.info("Starting the quote…")
+                result = {}
+                with httpx.Client(timeout=600, trust_env=False) as client:
+                    with client.stream("POST", "http://127.0.0.1:8000/v1/quotations/stream",
+                                       json={"message": state.message, "email": state.email}) as response:
+                        if response.is_success:
+                            for line in response.iter_lines():
+                                item = json.loads(line)
+                                if "event" in item:
+                                    events.append(item)
+                                    render_log(log, events)
+                                    progress.info(description(item))
+                                else:
+                                    result = item
+                        else:
+                            result = {"error": response.status_code}
+                progress.empty()
+                if "draft" in result:
+                    state.events = events
+                    state.draft = result["draft"]
                     st.rerun()
                 else:
-                    st.error({409: "Another quote is running. Try again shortly.",
-                              422: "Check the customer email and request.",
-                              503: "Could not verify this quote. Check the product codes, quantities and city."}
-                             .get(response.status_code, "Could not create the draft."))
+                    st.error({404: "Restart FastAPI to enable activity streaming.",
+                              409: "Another quote is running. Try again shortly.",
+                              422: "Check the customer email and request."}
+                             .get(result.get("error"), "Could not verify the draft. Check the request and service."))
             except httpx.TimeoutException:
                 st.error("The request timed out. The local service may still be working.")
             except httpx.HTTPError:
@@ -100,6 +150,8 @@ for item in (draft.get("pricing") or {}).get("lines", []):
 if total:
     row("Shipping", money(total["freight_net_cents"]))
     row(f'VAT ({total["vat_bps"]/100:g}%)', money(total["vat_cents"]))
+with st.expander("Agent activity"):
+    render_log(st.empty(), state.get("events", []))
 with st.expander("Request and sources"):
     st.text(state.message)
     for source in delivery.get("policy_sources", []):

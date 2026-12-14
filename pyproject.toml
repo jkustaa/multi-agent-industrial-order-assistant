@@ -6,5 +6,6 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "pydantic>=2.14.4,<3",
+    "pypdf>=6.21.4,<7",
     "strands-agents[ollama]>=1.69.0",
 ]

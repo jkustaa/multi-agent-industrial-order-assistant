@@ -77,20 +77,23 @@ def specialist(role, action, trace):
     return captured[0]
 
 
-def run(message, email=""):
+def run(message, email="", *, structured_intake=None):
     start = perf_counter()
     trace = []
     out = dict(status="REVIEW_REQUIRED", trace=trace, inventory=[], pricing=None,
                issues=[], approved=False)
     try:
-        lines, city = d.parse(message)
-        intake = process_request(message)
-        out["intake"] = intake
-        if intake["stop_reason"] != "end_turn" or intake["delegations"] != {
-            "ask_inventory_agent": 0, "ask_order_intake_agent": 1
-        }:
-            raise RuntimeError("Unexpected routing")
-        d.verify_document(intake["response"], lines, city)
+        if structured_intake is not None:
+            lines, city, out["intake"] = structured_intake(message)
+        else:
+            lines, city = d.parse(message)
+            intake = process_request(message)
+            out["intake"] = intake
+            if intake["stop_reason"] != "end_turn" or intake["delegations"] != {
+                "ask_inventory_agent": 0, "ask_order_intake_agent": 1
+            }:
+                raise RuntimeError("Unexpected routing")
+            d.verify_document(intake["response"], lines, city)
         out["products"] = specialist("product", lambda: d.products(lines), trace)
         out["customer"] = specialist("customer", lambda: d.customer(email), trace)
         items = out["products"]

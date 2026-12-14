@@ -195,3 +195,67 @@ All ten parser regression tests passed.
 Evaluation software requires independent testing.
 A failed evaluation can originate from the model, the prompt,
 the response parser or the evaluation criteria.
+
+## Experiment 004 – Verified local tool calling
+
+Date: 2026-12-14
+
+### Objective
+
+Verify that a local Qwen model can request the execution
+of a Python inventory tool through Strands Agents SDK.
+
+### Configuration
+
+- Model: qwen2.5:3b
+- Framework: Strands Agents SDK 1.69.0
+- Provider: Ollama
+- Context window: 2048
+- Temperature: 0.0
+- Maximum output tokens: 150
+- Agent turn limit: 4
+- Execution device: CPU
+
+### Deterministic inventory tests
+
+All ten inventory lookup tests passed.
+
+The tests included valid identifiers, unknown products,
+zero inventory, lowercase identifiers, whitespace and
+empty input.
+
+### Customer request
+
+> How many units of product PS-100 are currently available in stock?
+
+### Results
+
+| Metric | Run 1 | Run 2 |
+|---|---:|---:|
+| Execution time | 44.83 s | 21.03 s |
+| Successful tool calls | 1 | 1 |
+| Requested product | PS-100 | PS-100 |
+| Tool result | 48 | 48 |
+| Reported stock | 48 | 48 |
+| Stop reason | end_turn | end_turn |
+
+### Verification
+
+Tool execution was confirmed using Python function output
+and Strands tool execution metrics.
+
+Both final responses matched the inventory data.
+
+### Limitations
+
+- Inventory data is currently stored in a Python dictionary.
+- Only one unique agent request was tested twice.
+- Unknown product handling has been tested at the Python
+  function level only.
+- End-to-end tool selection accuracy requires further testing.
+- No persistent database is connected yet.
+
+### Next step
+
+Replace the in-memory inventory data with a SQLite-backed
+repository while preserving the existing tool interface.

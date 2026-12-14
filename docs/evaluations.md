@@ -858,3 +858,75 @@ preserving the known product's shortage.
 - Detect ambiguous product references.
 - Introduce specialized product identification.
 - Add customer identification and pricing capabilities.
+
+## Experiment 012 - Eight-agent quotation processing
+
+### Date
+
+2026-12-14
+
+### Architecture
+
+The integrated workflow includes eight Strands agent roles:
+
+- Orchestrator Agent
+- Document Agent
+- Product Agent
+- Customer Agent
+- Inventory Agent
+- Pricing Agent
+- Delivery Agent
+- Quality Assurance Agent
+
+### Initial issues
+
+The initial evaluation encountered maximum token exceptions
+during pricing.
+
+A Strands AfterToolsEvent hook was introduced to terminate
+pricing execution after capturing the calculation result.
+
+The QA agent also interpreted an empty issue list as missing
+information.
+
+An explicit audit status and issue count were introduced to
+reduce ambiguity.
+
+### Integration results after corrections
+
+| Scenario | Expected status | Duration |
+|---|---|---:|
+| Normal quotation | DRAFT_ONLY | 109.47 s |
+| Ambiguous product | REVIEW_REQUIRED | 79.99 s |
+| Insufficient inventory | REVIEW_REQUIRED | 73.71 s |
+
+All three integration scenarios passed.
+
+### Domestic freight and VAT evaluation
+
+A subsequent end-to-end execution included fictional domestic
+freight charges and standard-rated Finnish VAT.
+
+| Component | Amount |
+|---|---:|
+| Merchandise subtotal | EUR 1517.15 |
+| Freight | EUR 39.00 |
+| Taxable amount | EUR 1556.15 |
+| VAT 25.5% | EUR 396.82 |
+| Total including VAT | EUR 1952.97 |
+
+Total workflow duration was 94.27 seconds.
+
+The audit returned CLEAR with zero detected issues.
+The quotation remained an unapproved draft.
+
+### Limitations
+
+- Restricted quotation input formats
+- Text-only document processing
+- Fictional freight zones and delivery estimates
+- No external carrier integration
+- No inventory reservation
+- No automatic order approval
+- Limited evaluation dataset
+- Sequential local CPU inference

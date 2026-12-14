@@ -77,7 +77,7 @@ def specialist(role, action, trace):
     return captured[0]
 
 
-def run(message, email="", *, structured_intake=None):
+def run(message, email="", *, structured_intake=None, delivery_context=None):
     start = perf_counter()
     trace = []
     out = dict(status="REVIEW_REQUIRED", trace=trace, inventory=[], pricing=None,
@@ -111,11 +111,19 @@ def run(message, email="", *, structured_intake=None):
                     shortage=max(0, q-stock["available_stock"]), source=stock["source"],
                     execution=lookup["execution"]))
             out["pricing"] = specialist("pricing", lambda: d.price(out["inventory"], out["customer"]), trace)
-        out["delivery"] = specialist("delivery", lambda: d.delivery(city, out["inventory"]), trace)
+        def delivery_data():
+            result = d.delivery(city, out["inventory"])
+            if delivery_context is not None:
+                result["policy_sources"] = delivery_context(city)
+            return result
+
+        out["delivery"] = specialist("delivery", delivery_data, trace)
         out["totals"] = totals(out["pricing"], out["delivery"])
 
         def audit_result():
             issues = d.audit(out)
+            if delivery_context is not None and len(out["delivery"]["policy_sources"]) != 2:
+                issues.append("Check missing delivery policy evidence")
             if out["totals"] is None:
                 issues.append("Freight and total pending")
             elif out["totals"] != totals(out["pricing"], out["delivery"]):

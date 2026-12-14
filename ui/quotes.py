@@ -1,0 +1,118 @@
+"""Local quotation workspace for the Westbay demo."""
+from html import escape
+import json
+
+import httpx
+import streamlit as st
+
+st.set_page_config(page_title="Westbay · Quotes", layout="centered", initial_sidebar_state="collapsed")
+st.markdown("""
+<style>
+header[data-testid="stHeader"] {display:none}
+.stApp {background:#f4f6f7;color:#152f38}
+.block-container {max-width:760px;padding:clamp(2rem,7vh,5rem) 1.25rem 4rem}
+.brand {display:flex;align-items:center;gap:12px;font-size:15px;font-weight:650;margin-bottom:32px}
+.mark {width:36px;height:30px;background:repeating-linear-gradient(110deg,#057561 0 7px,transparent 7px 10px);
+clip-path:polygon(0 100%,30% 0,100% 0,70% 100%)}
+h1 {letter-spacing:-.04em;font-size:2.1rem!important;padding:0!important}
+[data-testid="stForm"],[data-testid="stVerticalBlockBorderWrapper"] {border-color:#dbe3e5}
+[data-testid="stForm"] {background:white;padding:clamp(1rem,4vw,2rem);border-radius:16px}
+textarea,input {font-size:16px!important}
+button[kind="primaryFormSubmit"] {background:#066d5c;border:none;min-height:46px}
+.summary {padding:24px;border-radius:16px;background:#103d40;color:white;margin:10px 0}
+.amount {font-size:36px;font-weight:600;letter-spacing:-1px}
+.row {display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid #dce4e5}
+.row small {color:#506871;font-size:14px}
+.row strong {white-space:nowrap}
+</style>
+<div class="brand"><div class="mark"></div>Westbay Industrial Supplies</div>
+""", unsafe_allow_html=True)
+
+state = st.session_state
+state.setdefault("email", "purchasing@example.com")
+state.setdefault("message", "Hei! Pyydän tarjouksen 10 kpl PS-100 ja 2 kpl EM-150 Tampereelle.")
+
+
+def money(cents):
+    return f"€{cents // 100:,}.{cents % 100:02d}"
+
+
+def row(title, value, note=""):
+    st.markdown(f'<div class="row"><div><b>{escape(title)}</b><br><small>{escape(note)}</small></div>'
+                f'<strong>{escape(value)}</strong></div>', unsafe_allow_html=True)
+
+
+if "draft" not in state:
+    st.title("New quote")
+    st.caption("Paste a customer request in Finnish or English.")
+    with st.form("quote"):
+        email = st.text_input("Customer email", value=state.email)
+        message = st.text_area("Request", value=state.message, height=152, max_chars=800)
+        submit = st.form_submit_button("Create draft", type="primary", use_container_width=True)
+    if submit:
+        state.email, state.message = email.strip(), message.strip()
+        if not state.message or not state.email:
+            st.error("Enter the customer email and request.")
+        else:
+            try:
+                with st.spinner("Preparing your quote. This can take a few minutes.", show_time=True):
+                    with httpx.Client(timeout=600, trust_env=False) as client:
+                        response = client.post("http://127.0.0.1:8000/v1/quotations",
+                                               json={"message": state.message, "email": state.email})
+                if response.is_success:
+                    state.draft = response.json()
+                    st.rerun()
+                else:
+                    st.error({409: "Another quote is running. Try again shortly.",
+                              422: "Check the customer email and request.",
+                              503: "Could not verify this quote. Check the product codes, quantities and city."}
+                             .get(response.status_code, "Could not create the draft."))
+            except httpx.TimeoutException:
+                st.error("The request timed out. The local service may still be working.")
+            except httpx.HTTPError:
+                st.error("Cannot reach the quote service. Check that FastAPI is running on port 8000.")
+    st.stop()
+
+draft = state.draft
+delivery = draft.get("delivery") or {}
+total = draft.get("totals")
+st.title("Quote draft")
+st.caption(state.email)
+if draft["status"] == "REVIEW_REQUIRED":
+    st.warning("Review required. Check the request before continuing.")
+    for issue in draft["issues"]:
+        st.text(issue)
+    for product in draft["products"]:
+        if product["status"] != "UNIQUE":
+            st.text(product["query"] + " · " + (", ".join(c["sku"] for c in product["candidates"]) or "No match"))
+elif total:
+    st.markdown(f'<div class="summary">Total incl. VAT<div class="amount">{money(total["total_incl_vat_cents"])}</div>'
+                f'{escape(delivery["city"])} · Estimated delivery in {delivery["indicative_business_days"]} business days</div>',
+                unsafe_allow_html=True)
+
+stock = {item["sku"]: item for item in draft["inventory"]}
+names = {c["sku"]: c["name"] for p in draft["products"] for c in p["candidates"]}
+for item in (draft.get("pricing") or {}).get("lines", []):
+    sku = item["sku"]
+    info = stock[sku]
+    row(names.get(sku, sku), money(item["net_cents"]),
+        f'{sku} · {info["requested"]} × {money(item["unit_cents"])} · {item["discount_bps"]/100:g}% off · {info["available"]} in stock')
+if total:
+    row("Shipping", money(total["freight_net_cents"]))
+    row(f'VAT ({total["vat_bps"]/100:g}%)', money(total["vat_cents"]))
+with st.expander("Request and sources"):
+    st.text(state.message)
+    for source in delivery.get("policy_sources", []):
+        st.text(source["source"])
+        st.caption(source["excerpt"])
+    st.caption(f'Processing time · {draft["seconds"]:.1f} s')
+    st.download_button("Download JSON", json.dumps(draft, ensure_ascii=False, indent=2),
+                       "quote.json", "application/json")
+left, right = st.columns(2)
+if left.button("Edit request", type="primary"):
+    del state.draft
+    st.rerun()
+if right.button("Discard draft"):
+    del state.draft
+    state.email = state.message = ""
+    st.rerun()

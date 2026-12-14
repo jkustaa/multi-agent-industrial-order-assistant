@@ -74,15 +74,26 @@ TEST_CASES = [
 
 
 def extract_request_type(response: str) -> str:
-    """Extract the request type from the agent response."""
+    """Extract a supported request type from the agent response."""
 
-    match = re.search(
-        r"Request type:\s*(QUOTATION|ORDER|UNKNOWN)\b",
-        response.replace("*", ""),
-        re.IGNORECASE,
+    pattern = (
+        r"^[ \t]*Request type:[ \t]*"
+        r"(?:\r?\n[ \t]*)?"
+        r"(?:-[ \t]+)?"
+        r"(QUOTATION|ORDER|UNKNOWN)"
+        r"[ \t]*\r?$"
     )
 
-    return match.group(1).upper() if match else "INVALID"
+    matches = re.findall(
+        pattern,
+        response.replace("*", ""),
+        re.IGNORECASE | re.MULTILINE,
+    )
+
+    if len(matches) != 1:
+        return "INVALID"
+
+    return matches[0].upper()
 
 
 def contains_product(

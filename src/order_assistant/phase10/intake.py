@@ -1,4 +1,5 @@
 """Typed quotation intake. Reject unsupported evidence before inventory."""
+from order_assistant.activity import observe
 import re
 from time import perf_counter
 from typing import Literal
@@ -114,7 +115,7 @@ def intake(text):
         """Extract the original Finnish or English quotation. No arguments."""
         print("[START] document", flush=True)
         try:
-            doc = extract(text)
+            doc = observe("document", extract, text)
         except Exception as exc:
             errors.append(f"{type(exc).__name__}: {exc}")
             raise
@@ -124,7 +125,7 @@ def intake(text):
     router = Agent(name="orchestrator_agent", model=model(), callback_handler=None,
                    hooks=[SingleDelegation()], tools=[ask_order_intake_agent],
                    system_prompt="Delegate every submitted document to ask_order_intake_agent once with no arguments. Do not answer directly.")
-    result = router(text, limits={"turns": 3})
+    result = observe("orchestrator", router, text, limits={"turns": 3})
     if errors:
         raise RuntimeError("Document extraction: " + errors[0])
     metric = result.metrics.tool_metrics.get("ask_order_intake_agent")

@@ -1,5 +1,6 @@
 """Read-only inventory tools backed by SQLite."""
 
+from order_assistant.activity import observe
 from strands import tool
 
 from order_assistant.database.repositories.inventory import (
@@ -53,7 +54,7 @@ def get_product_stock(product_id: str) -> dict:
         f"product_id={product_id!r})"
     )
 
-    result = lookup_stock(product_id)
+    result = observe("get_product_stock", lookup_stock, product_id)
 
     print(f"[TOOL RESULT] {result}")
 

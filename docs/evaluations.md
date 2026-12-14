@@ -141,3 +141,57 @@ The sample size is insufficient to establish general accuracy.
 - Introduce repeatable evaluation cases.
 - Validate extracted information against the source text.
 - Compare local language models under equivalent conditions.
+
+## Experiment 003 – Few-shot prompting and automated evaluation
+
+Date: 2026-12-14
+
+### Objective
+
+Evaluate few-shot prompting across Finnish and English
+industrial customer requests.
+
+### Evaluation dataset
+
+- Finnish quotation request for Tampere
+- Finnish quotation request for Vaasa
+- Finnish confirmed order
+- English quotation request
+- Finnish availability inquiry
+
+### Results
+
+| Metric | Initial parser | Corrected parser |
+|---|---:|---:|
+| Correct classifications | 3/5 | 4/5 |
+| Exact product matches | 8/10 | 8/10 |
+| Total execution time | 87.78 s | 86.17 s |
+| Average execution time | 17.56 s | 17.23 s |
+
+### Evaluation issue
+
+The initial evaluation parser rejected a correct classification
+because the model formatted its response as a bullet point.
+
+The parser was updated to support multiple response layouts
+and reject missing or conflicting classifications.
+
+All ten parser regression tests passed.
+
+### Remaining limitations
+
+- One Finnish quotation request repeatedly returned an empty
+  request type.
+- Two product descriptions were grammatically normalized
+  instead of being copied exactly.
+- The evaluation dataset is too small to establish general
+  model accuracy.
+- Exact product matching does not detect every additional
+  or hallucinated product.
+- Delivery information is not yet automatically validated.
+
+### Engineering lesson
+
+Evaluation software requires independent testing.
+A failed evaluation can originate from the model, the prompt,
+the response parser or the evaluation criteria.

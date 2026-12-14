@@ -596,3 +596,163 @@ with zero available stock and an unknown product.
 - No inventory reservation is performed.
 - Input validation tests do not establish comprehensive
   protection against prompt injection.
+
+## Experiment 009 - Deterministic quotation intake validation
+
+### Date
+
+2026-12-14
+
+### Objective
+
+Validate extracted product identifiers, quantities and
+delivery cities against the original customer message before
+passing information to downstream agents.
+
+### Implementation
+
+The intake validation component supports restricted Finnish
+and English quotation formats with explicit product identifiers.
+
+The component compares the original customer message against
+the Order Intake Agent response.
+
+Unsupported formats and inconsistent information raise
+validation errors.
+
+### Deterministic evaluation
+
+All 14 deterministic test cases passed.
+
+The evaluation included:
+
+- Valid English quotations
+- Valid Finnish quotations
+- Incorrect quantities
+- Incorrect product identifiers
+- Incorrect delivery cities
+- Missing products
+- Invented products
+- Negative quantities
+- Duplicate products
+- Unexpected customer instructions
+- Zero quantities
+- Incorrect request types
+- Empty customer messages
+- Empty agent responses
+
+### Multi-agent integration evaluation
+
+| Language | Routing | Products | Quantities | City | Duration |
+|---|---|---|---|---|---:|
+| English | PASS | PASS | PASS | PASS | 70.53 s |
+| Finnish | PASS | PASS | PASS | PASS | 23.26 s |
+
+Both integration cases passed.
+
+Total evaluation duration was 93.92 seconds.
+
+Both requests produced the following verified order lines:
+
+- PS-100: 10 units
+- EM-150: 2 units
+
+The verified delivery city was Tampere.
+
+### Engineering observations
+
+The language model produced different response formatting
+between Finnish and English requests.
+
+The validation component successfully handled both observed
+formats and returned consistent product identifiers and
+quantities.
+
+### Limitations
+
+- Only two live language model requests were evaluated.
+- Input formats are intentionally restricted.
+- Free-form product descriptions are not supported.
+- Duplicate product identifiers require manual review.
+- Timing measurements are preliminary.
+- Structured model output has not yet been implemented.
+
+## Experiment 009 - Deterministic quotation intake validation
+
+### Date
+
+2026-12-14
+
+### Objective
+
+Validate extracted product identifiers, quantities and
+delivery cities against the original customer message before
+passing information to downstream agents.
+
+### Implementation
+
+The intake validation component supports restricted Finnish
+and English quotation formats with explicit product identifiers.
+
+The component compares the original customer message against
+the Order Intake Agent response.
+
+Unsupported formats and inconsistent information raise
+validation errors.
+
+### Deterministic evaluation
+
+All 14 deterministic test cases passed.
+
+The evaluation included:
+
+- Valid English quotations
+- Valid Finnish quotations
+- Incorrect quantities
+- Incorrect product identifiers
+- Incorrect delivery cities
+- Missing products
+- Invented products
+- Negative quantities
+- Duplicate products
+- Unexpected customer instructions
+- Zero quantities
+- Incorrect request types
+- Empty customer messages
+- Empty agent responses
+
+### Multi-agent integration evaluation
+
+| Language | Routing | Products | Quantities | City | Duration |
+|---|---|---|---|---|---:|
+| English | PASS | PASS | PASS | PASS | 70.53 s |
+| Finnish | PASS | PASS | PASS | PASS | 23.26 s |
+
+Both integration cases passed.
+
+Total evaluation duration was 93.92 seconds.
+
+Both requests produced the following verified order lines:
+
+- PS-100: 10 units
+- EM-150: 2 units
+
+The verified delivery city was Tampere.
+
+### Engineering observations
+
+The language model produced different response formatting
+between Finnish and English requests.
+
+The validation component successfully handled both observed
+formats and returned consistent product identifiers and
+quantities.
+
+### Limitations
+
+- Only two live language model requests were evaluated.
+- Input formats are intentionally restricted.
+- Free-form product descriptions are not supported.
+- Duplicate product identifiers require manual review.
+- Timing measurements are preliminary.
+- Structured model output has not yet been implemented.

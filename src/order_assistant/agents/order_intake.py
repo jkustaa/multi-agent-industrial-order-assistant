@@ -101,7 +101,7 @@ def create_order_intake_agent() -> Agent:
     )
 
     return Agent(
-        name="order_intake_agent",
+        name="document_agent",
         model=model,
         system_prompt=SYSTEM_PROMPT,
         callback_handler=None,

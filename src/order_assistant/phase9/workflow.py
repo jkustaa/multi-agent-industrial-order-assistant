@@ -8,6 +8,7 @@ from strands.models.ollama import OllamaModel
 from order_assistant.agents.orchestrator import process_request
 from order_assistant.workflows.inventory_workflow import retrieve_inventory
 from . import domain as d
+from .costs import totals
 
 ROLES = {
     "product": ("search_catalog", "Explain ambiguity. Ask for the distinguishing specification. Never choose between candidates."),
@@ -108,8 +109,14 @@ def run(message, email=""):
                     execution=lookup["execution"]))
             out["pricing"] = specialist("pricing", lambda: d.price(out["inventory"], out["customer"]), trace)
         out["delivery"] = specialist("delivery", lambda: d.delivery(city, out["inventory"]), trace)
+        out["totals"] = totals(out["pricing"], out["delivery"])
+
         def audit_result():
             issues = d.audit(out)
+            if out["totals"] is None:
+                issues.append("Freight and total pending")
+            elif out["totals"] != totals(out["pricing"], out["delivery"]):
+                issues.append("Quote total mismatch")
 
             return {
                 "audit_status": (

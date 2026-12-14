@@ -320,3 +320,75 @@ establish general tool-calling accuracy.
 
 The database contains synthetic development data.
 Concurrent order reservations have not yet been implemented.
+
+## Experiment 006 – Hierarchical multi-agent orchestration
+
+Date: 2026-12-14
+
+### Objective
+
+Verify that a local Strands orchestrator can delegate an
+inventory request to a specialized Strands agent that
+retrieves data from SQLite through a Python tool.
+
+### Architecture
+
+Orchestrator Agent
+→ Inventory Agent tool wrapper
+→ Inventory Agent
+→ Inventory lookup tool
+→ InventoryRepository
+→ SQLite
+
+### Configuration
+
+- Architecture: Agents as Tools
+- Model: qwen2.5:3b
+- Provider: Ollama
+- Context window: 2048
+- Temperature: 0.0
+- Orchestrator turn limit: 6
+- Inventory agent turn limit: 4
+- Execution device: CPU
+
+### Results
+
+| Metric | Run 1 | Run 2 |
+|---|---:|---:|
+| Total execution time | 70.98 s | 24.81 s |
+| Inventory agent execution | 27.08 s | 14.98 s |
+| Remaining execution time | 43.90 s | 9.83 s |
+| Successful delegations | 1 | 1 |
+| Successful inventory tool calls | 1 | 1 |
+| Database result | 48 | 48 |
+| Inventory agent answer | 48 | 48 |
+| Orchestrator answer | 48 | 48 |
+
+### Verification
+
+Both executions successfully delegated the inventory request.
+
+The specialized agent called the registered Python tool,
+retrieved the correct stock value from SQLite and returned
+the information to the orchestrator.
+
+The final responses preserved the verified stock quantity.
+
+### Observations
+
+The hierarchical implementation introduces additional
+inference and coordination overhead.
+
+A previous single-agent PS-100 evaluation took 15.03 seconds.
+The second hierarchical execution took 24.81 seconds.
+
+These measurements are preliminary and were not collected
+under controlled benchmarking conditions.
+
+### Limitations
+
+- One unique customer request was tested twice.
+- Only one specialist was registered with the orchestrator.
+- Inter-agent communication currently uses natural language.
+- Final answer correctness was reviewed manually.
+- Multi-specialist routing remains to be evaluated.

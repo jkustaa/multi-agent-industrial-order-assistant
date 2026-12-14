@@ -145,7 +145,7 @@ if "draft" not in state:
 draft = state.draft
 delivery = draft.get("delivery") or {}
 total = draft.get("totals")
-st.title("Quote draft")
+st.title("Decision receipt" if state.get("receipt") else "Quote draft")
 st.caption(state.email)
 if draft["status"] == "REVIEW_REQUIRED":
     st.warning("Review required. Check the request before continuing.")
@@ -181,13 +181,59 @@ with st.expander("Request and sources"):
         st.text(source["source"])
         st.caption(source["excerpt"])
     st.caption(f'Processing time · {draft["seconds"]:.1f} s')
-    st.download_button("Download JSON", json.dumps(draft, ensure_ascii=False, indent=2),
+    st.download_button("Download JSON", json.dumps({k:v for k,v in draft.items() if k != "decision_id"}, ensure_ascii=False, indent=2),
                        "quote.json", "application/json")
+key = draft.get("decision_id")
+if not key:
+    st.warning("Restart FastAPI and create a fresh draft to enable decisions.")
+if state.get("receipt"):
+    receipt = state.receipt
+    if receipt["status"] == "COMMITTED":
+        st.success("Order saved · " + receipt["order_number"])
+    else:
+        st.info("Draft rejected.")
+    if st.button("New quote"):
+        state.pop("receipt")
+        del state.draft
+        state.message = ""
+        st.rerun()
+    st.stop()
+
+
+def decide(payload):
+    try:
+        with httpx.Client(timeout=15, trust_env=False) as client:
+            response = client.post(f"http://127.0.0.1:8000/v1/decisions/{key}", json=payload)
+    except httpx.HTTPError:
+        st.error("Decision unconfirmed. Check saved orders before submitting again.")
+        st.stop()
+    if response.status_code != 200:
+        st.error("Check the street and five-digit postal code." if response.status_code == 422
+                 else response.json().get("detail", "Decision failed."))
+        st.stop()
+    return response.json()
+
+
+if key and draft["status"] == "DRAFT_ONLY":
+    with st.expander("Confirm customer order"):
+        st.caption("Saving an order reserves stock. Use only after customer acceptance.")
+        with st.form("approval-" + key):
+            street = st.text_input("Delivery street address")
+            postal = st.text_input("Postal code", max_chars=5)
+            st.text(delivery["city"] + ", Finland")
+            confirmed = st.checkbox("The customer accepted this quote and confirmed the address.")
+            if st.form_submit_button("Approve and reserve stock", type="primary"):
+                if not confirmed:
+                    st.error("Confirm customer acceptance first.")
+                else:
+                    state.receipt = decide(dict(action="approve", confirmed=True, street=street, postal=postal))
+                    st.rerun()
 left, right = st.columns(2)
-if left.button("Edit request", type="primary"):
+if left.button("Edit request"):
+    if key:
+        decide({"action": "reject"})
     del state.draft
     st.rerun()
-if right.button("Discard draft"):
-    del state.draft
-    state.email = state.message = ""
+if right.button("Reject draft", disabled=not key):
+    state.receipt = decide({"action": "reject"})
     st.rerun()

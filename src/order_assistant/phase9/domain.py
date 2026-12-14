@@ -59,9 +59,10 @@ def products(lines):
     return [dict(repo.search(term), requested=q) for term, q in lines]
 
 
-def price(rows, buyer):
+def price(rows, buyer, *, connection=None):
+    from contextlib import nullcontext
     amounts = []
-    with get_connection() as db:
+    with (get_connection() if connection is None else nullcontext(connection)) as db:
         for row in rows:
             qty = row["requested"]
             prices = db.execute("""

@@ -17,7 +17,7 @@ def validate_product_id(product_id: str) -> str:
 
     normalized_id = product_id.strip().upper()
 
-    if not re.fullmatch(r"[A-Z]{2,12}-[0-9]{3}", normalized_id):
+    if not re.fullmatch(r"[A-Z]{2,12}-[0-9]{3,4}", normalized_id):
         raise ValueError("Invalid product identifier format.")
 
     return normalized_id

@@ -1,5 +1,7 @@
 """Local quotation API. Run one worker on loopback."""
 import logging
+from fastapi.exceptions import RequestValidationError
+from order_assistant.telemetry import RequestLog, invalid_request, record
 from threading import Lock
 from fastapi.responses import StreamingResponse
 from order_assistant.activity import stream_quote
@@ -15,6 +17,8 @@ from order_assistant.rag.quotation import policies
 
 app = FastAPI(title="Industrial Order Assistant", version="0.1.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+app.add_middleware(RequestLog)
+app.add_exception_handler(RequestValidationError, invalid_request)
 app.include_router(decisions.router)
 app.include_router(history.router)
 busy = Lock()
@@ -53,6 +57,7 @@ async def health():
 def quote(request: QuoteRequest) -> Draft:
     """Generate an unsigned draft using local agents and indexed policies."""
     if not busy.acquire(blocking=False):
+        record("quote_result", outcome="BUSY")
         raise HTTPException(409, "Quotation already running")
     try:
         result = run(request.message, request.email, delivery_context=policies)
@@ -64,8 +69,10 @@ def quote(request: QuoteRequest) -> Draft:
         ):
             raise ValueError("Inconsistent draft")
         draft.decision_id = decisions.remember(draft, result.get("customer"))
+        record("quote_result", outcome=draft.status)
         return draft
     except Exception as exc:
+        record("quote_result", outcome="FAILED")
         logging.getLogger(__name__).error("Quotation failed (%s)", type(exc).__name__)
         raise HTTPException(503, "Quotation processing failed") from None
     finally:

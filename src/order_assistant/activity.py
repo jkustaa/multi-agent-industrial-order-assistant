@@ -1,5 +1,6 @@
 """Per-request event stream. Only fixed labels and elapsed time enter the log."""
-from contextvars import ContextVar
+from contextvars import ContextVar, copy_context
+from order_assistant.telemetry import record
 from queue import SimpleQueue
 from threading import Thread
 from time import monotonic
@@ -26,28 +27,33 @@ def observe(label, function, *args, **kwargs):
 
 
 def stream_quote(handler, request):
+    context = copy_context()
     queue = SimpleQueue()
 
     def worker():
         start = monotonic()
 
         def emit(label, status):
-            queue.put(dict(event=label, status=status, seconds=round(monotonic()-start, 2)))
+            elapsed = round(monotonic()-start, 2)
+            record("activity", operation=label, status=status, seconds=elapsed)
+            queue.put(dict(event=label, status=status, seconds=elapsed))
 
         token = _sink.set(emit)
         try:
             draft = handler(request)
             queue.put({"draft": draft.model_dump(mode="json")})
         except HTTPException as error:
+            record("stream_error", code=error.status_code)
             queue.put({"error": error.status_code})
         except Exception:
+            record("stream_error", code=503)
             queue.put({"error": 503})
         finally:
             _sink.reset(token)
             queue.put(None)
 
     def lines():
-        Thread(target=worker, daemon=True).start()
+        Thread(target=context.run, args=(worker,), daemon=True).start()
         for item in iter(queue.get, None):
             yield json.dumps(item) + "\n"
 

@@ -1065,3 +1065,54 @@ delivery policy references.
 - No comprehensive prompt injection protection
 - No automatic policy consistency verification
 
+
+## Streamlit quotation interface evaluation
+
+### Objective
+
+Verify end-to-end quotation generation through the
+Streamlit interface and FastAPI backend.
+
+### Environment
+
+- macOS
+- Intel-based Mac
+- 8 GB RAM
+- Python 3.12.16
+- Streamlit 1.68.0
+- Ollama
+- Qwen 2.5 3B
+
+### Verified results
+
+| Component | Result |
+|---|---|
+| Streamlit startup | PASS |
+| FastAPI integration | PASS |
+| Finnish quotation request | PASS |
+| Product identification | PASS |
+| Inventory retrieval | PASS |
+| Customer discount | PASS |
+| Freight calculation | PASS |
+| VAT calculation | PASS |
+| Draft presentation | PASS |
+
+### Financial verification
+
+| Item | Amount |
+|---|---:|
+| Pressure sensors (10 pcs) | EUR 854.05 |
+| Electric motors (2 pcs) | EUR 663.10 |
+| Freight | EUR 39.00 |
+| VAT (25.5%) | EUR 396.82 |
+| Total | EUR 1,952.97 |
+
+### Limitations
+
+- Human approval and persistent order storage are pending.
+- Real-time agent activity visualization is pending.
+- PDF quotation export is pending.
+- UI verification was performed manually using one
+  successful quotation scenario.
+- Performance remains constrained by local CPU inference.
+

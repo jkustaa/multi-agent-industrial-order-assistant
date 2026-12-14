@@ -1,0 +1,65 @@
+"""Local quotation API. Run one worker on loopback."""
+import logging
+from threading import Lock
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from pydantic import BaseModel, ConfigDict, Field
+
+from order_assistant.phase10.workflow import run
+from order_assistant.rag.quotation import policies
+
+app = FastAPI(title="Industrial Order Assistant", version="0.1.0")
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+busy = Lock()
+
+
+class QuoteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    message: str = Field(min_length=1, max_length=800)
+    email: str = Field(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class Draft(BaseModel):
+    status: Literal["DRAFT_ONLY", "REVIEW_REQUIRED"]
+    approved: Literal[False]
+    issues: list[str]
+    products: list[dict] = Field(default_factory=list)
+    inventory: list[dict]
+    pricing: dict | None
+    delivery: dict | None = None
+    totals: dict | None = None
+    audit: dict | None = None
+    seconds: float
+
+
+@app.get("/health")
+async def health():
+    """Report process availability and local worker usage."""
+    return {"status": "ok", "busy": busy.locked()}
+
+
+@app.post("/v1/quotations", responses={
+    409: {"description": "Worker busy"},
+    503: {"description": "Workflow failed"},
+})
+def quote(request: QuoteRequest) -> Draft:
+    """Generate an unsigned draft using local agents and indexed policies."""
+    if not busy.acquire(blocking=False):
+        raise HTTPException(409, "Quotation already running")
+    try:
+        result = run(request.message, request.email, delivery_context=policies)
+        if result.get("failed") or result.get("approved") is not False:
+            raise ValueError("Invalid workflow outcome")
+        draft = Draft.model_validate(result)
+        if draft.status == "DRAFT_ONLY" and (
+            draft.issues or not draft.totals or (draft.audit or {}).get("audit_status") != "CLEAR"
+        ):
+            raise ValueError("Inconsistent draft")
+        return draft
+    except Exception as exc:
+        logging.getLogger(__name__).error("Quotation failed (%s)", type(exc).__name__)
+        raise HTTPException(503, "Quotation processing failed") from None
+    finally:
+        busy.release()

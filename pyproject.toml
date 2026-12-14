@@ -4,4 +4,6 @@ version = "0.1.0"
 description = "A local-first multi-agent AI system for industrial order processing"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "strands-agents[ollama]>=1.69.0",
+]

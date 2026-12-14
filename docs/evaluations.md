@@ -677,7 +677,7 @@ quantities.
 - Timing measurements are preliminary.
 - Structured model output has not yet been implemented.
 
-## Experiment 009 - Deterministic quotation intake validation
+## Experiment 010 - End-to-end multi-agent quotation workflow
 
 ### Date
 
@@ -685,74 +685,101 @@ quantities.
 
 ### Objective
 
-Validate extracted product identifiers, quantities and
-delivery cities against the original customer message before
-passing information to downstream agents.
+Combine the orchestrator, order intake agent, inventory agent,
+deterministic validation and SQLite inventory repository into
+a complete read-only quotation availability workflow.
 
-### Implementation
+### Architecture
 
-The intake validation component supports restricted Finnish
-and English quotation formats with explicit product identifiers.
+The workflow uses three specialized agent roles:
 
-The component compares the original customer message against
-the Order Intake Agent response.
+- Orchestrator Agent
+- Order Intake Agent
+- Inventory Agent
 
-Unsupported formats and inconsistent information raise
-validation errors.
+The orchestrator delegates customer request interpretation
+through the Agents as Tools pattern.
 
-### Deterministic evaluation
+A Python workflow validates extracted order lines and invokes
+the inventory agent separately for each verified product.
 
-All 14 deterministic test cases passed.
+Strands hooks enforce tool execution constraints and capture
+original inventory tool results.
 
-The evaluation included:
+Availability calculations are performed in Python.
 
-- Valid English quotations
-- Valid Finnish quotations
-- Incorrect quantities
-- Incorrect product identifiers
-- Incorrect delivery cities
-- Missing products
-- Invented products
-- Negative quantities
-- Duplicate products
-- Unexpected customer instructions
-- Zero quantities
-- Incorrect request types
-- Empty customer messages
-- Empty agent responses
+### Evaluation environment
 
-### Multi-agent integration evaluation
+- Intel MacBook Air
+- 8 GiB RAM
+- Python 3.12.16
+- Strands Agents SDK 1.69.0
+- Ollama
+- Qwen 2.5 3B
+- CPU inference
+- 2048-token context window
+- SQLite
 
-| Language | Routing | Products | Quantities | City | Duration |
-|---|---|---|---|---|---:|
-| English | PASS | PASS | PASS | PASS | 70.53 s |
-| Finnish | PASS | PASS | PASS | PASS | 23.26 s |
+### Evaluated quotation
 
-Both integration cases passed.
+The customer requested:
 
-Total evaluation duration was 93.92 seconds.
+- 10 units of PS-100
+- 2 units of EM-150
+- Delivery to Tampere
 
-Both requests produced the following verified order lines:
+Equivalent Finnish and English requests were evaluated.
 
-- PS-100: 10 units
-- EM-150: 2 units
+### Inventory results
 
-The verified delivery city was Tampere.
+| Product | Requested | Available | Shortage | Status |
+|---|---:|---:|---:|---|
+| PS-100 | 10 | 48 | 0 | AVAILABLE |
+| EM-150 | 2 | 8 | 0 | AVAILABLE |
+
+Both requests produced the expected availability summary.
+
+### Execution metrics
+
+| Stage | English | Finnish |
+|---|---:|---:|
+| Order intake specialist | 23.91 s | 11.34 s |
+| Orchestration including intake | 64.74 s | 23.55 s |
+| PS-100 inventory lookup | 19.16 s | 4.24 s |
+| EM-150 inventory lookup | 4.25 s | 4.36 s |
+| Total workflow duration | 88.20 s | 32.30 s |
+
+The order intake specialist duration is included in the
+orchestration duration.
+
+Each workflow execution completed one successful order
+intake delegation and two successful inventory tool calls.
+
+### Verification
+
+The English execution was reviewed using the terminal output
+and structured JSON result.
+
+The Finnish execution additionally passed automated checks for
+classification, product identifiers, requested quantities,
+inventory quantities, shortages, delivery city and data sources.
 
 ### Engineering observations
 
-The language model produced different response formatting
-between Finnish and English requests.
+The workflow successfully combines language model reasoning,
+tool calling, database access and deterministic calculations.
 
-The validation component successfully handled both observed
-formats and returned consistent product identifiers and
-quantities.
+The application preserves original inventory values during
+downstream processing.
 
 ### Limitations
 
-- Only two live language model requests were evaluated.
-- Input formats are intentionally restricted.
-- Free-form product descriptions are not supported.
-- Duplicate product identifiers require manual review.
+- Two successful end-to-end requests were evaluated.
+- Both requests contained the same product quantities.
+- Input formats remain restricted.
+- Model output remains natural language during intake.
+- Inventory lookups are sequential.
 - Timing measurements are preliminary.
-- Structured model output has not yet been implemented.
+- Inventory reservations are not implemented.
+- Pricing and delivery commitments are not implemented.
+- Human approval and order persistence are not implemented.

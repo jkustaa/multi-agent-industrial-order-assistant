@@ -9,3 +9,8 @@ dependencies = [
     "pypdf>=6.21.4,<7",
     "strands-agents[ollama]>=1.69.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

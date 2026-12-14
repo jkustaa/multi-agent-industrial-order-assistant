@@ -783,3 +783,78 @@ downstream processing.
 - Inventory reservations are not implemented.
 - Pricing and delivery commitments are not implemented.
 - Human approval and order persistence are not implemented.
+
+## Experiment 011 - End-to-end workflow exception handling
+
+### Date
+
+2026-12-14
+
+### Objective
+
+Evaluate the complete multi-agent quotation workflow under
+inventory boundary conditions and business exceptions.
+
+### Evaluation environment
+
+- Intel-based Mac
+- 8 GiB RAM
+- Python 3.12.16
+- Strands Agents SDK 1.69.0
+- Ollama
+- Qwen 2.5 3B
+- CPU inference
+- SQLite
+
+### Results
+
+| Scenario | Expected | Actual | Duration |
+|---|---|---|---:|
+| Exact stock | AVAILABLE | AVAILABLE | 26.04 s |
+| One unit short | SHORTAGE | SHORTAGE | 20.35 s |
+| Unknown product | REVIEW_REQUIRED | REVIEW_REQUIRED | 21.28 s |
+| Mixed availability | SHORTAGE | SHORTAGE | 25.24 s |
+| Review priority | REVIEW_REQUIRED | REVIEW_REQUIRED | 31.04 s |
+
+All five evaluated cases passed.
+
+Total execution time was 123.94 seconds.
+
+Mean execution time was approximately 24.79 seconds per request.
+
+Seven successful inventory tool calls were observed.
+
+### Verified behavior
+
+- Exact inventory quantities are accepted.
+- Insufficient inventory produces the expected shortage.
+- Unknown products require manual review.
+- Zero inventory is distinguished from unknown inventory.
+- Mixed product availability is preserved per order line.
+- Manual review takes priority over inventory shortages.
+- Original SQLite inventory values are preserved.
+
+### Engineering observations
+
+The workflow separates language model interpretation from
+deterministic inventory calculations and business rules.
+
+A request containing both insufficient inventory and an
+unknown product correctly triggered manual review while
+preserving the known product's shortage.
+
+### Limitations
+
+- Five English-language exception scenarios were evaluated.
+- Each scenario was executed once during this evaluation.
+- The evaluation uses restricted quotation formats.
+- Inventory lookups remain sequential.
+- No inventory reservation or order persistence is performed.
+- Performance measurements are preliminary.
+
+### Next steps
+
+- Resolve natural-language product descriptions.
+- Detect ambiguous product references.
+- Introduce specialized product identification.
+- Add customer identification and pricing capabilities.

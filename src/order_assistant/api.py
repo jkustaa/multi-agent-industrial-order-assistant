@@ -3,6 +3,7 @@ import logging
 from threading import Lock
 from fastapi.responses import StreamingResponse
 from order_assistant.activity import stream_quote
+from order_assistant import decisions
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
@@ -14,6 +15,7 @@ from order_assistant.rag.quotation import policies
 
 app = FastAPI(title="Industrial Order Assistant", version="0.1.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+app.include_router(decisions.router)
 busy = Lock()
 
 
@@ -24,6 +26,7 @@ class QuoteRequest(BaseModel):
 
 
 class Draft(BaseModel):
+    decision_id: str | None = None
     status: Literal["DRAFT_ONLY", "REVIEW_REQUIRED"]
     approved: Literal[False]
     issues: list[str]
@@ -59,6 +62,7 @@ def quote(request: QuoteRequest) -> Draft:
             draft.issues or not draft.totals or (draft.audit or {}).get("audit_status") != "CLEAR"
         ):
             raise ValueError("Inconsistent draft")
+        draft.decision_id = decisions.remember(draft, result.get("customer"))
         return draft
     except Exception as exc:
         logging.getLogger(__name__).error("Quotation failed (%s)", type(exc).__name__)

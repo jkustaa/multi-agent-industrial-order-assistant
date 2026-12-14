@@ -1001,3 +1001,67 @@ semantically incorrect model output.
 - The evaluation dataset remains limited.
 - The custom Ollama integration depends on the provider API.
 - Broader natural-language support requires further evaluation.
+
+## Experiment 014 - Local multilingual retrieval-augmented generation
+
+### Environment
+
+- Qwen 2.5 3B
+- Qwen3 Embedding 0.6B
+- Native Ollama
+- SQLite vector storage
+- Python cosine similarity
+- Nine bilingual Markdown documents
+- Thirteen indexed sections
+
+### Retrieval evaluation
+
+All six evaluated questions retrieved the expected section
+at rank one.
+
+- Hit Rate@1: 100%
+- Hit Rate@4: 100%
+- Mean Reciprocal Rank: 1.00
+
+These metrics describe the six evaluated queries only.
+
+### Citation evaluation
+
+The initial Finnish warranty question retrieved the correct
+document but produced no selected citation.
+
+A restricted deterministic warranty evidence selector was
+introduced to verify product identifiers and warranty periods.
+
+Nine citation checks passed.
+
+The Finnish warranty question subsequently returned the
+correct 24-month warranty evidence through deterministic
+source selection.
+
+The English freight question returned the expected citation
+through model-based selection.
+
+### Workflow integration
+
+The complete quotation workflow retrieved both freight and
+delivery policy references.
+
+- Merchandise subtotal: EUR 854.05
+- Freight: EUR 39.00
+- VAT: EUR 227.73
+- Total including VAT: EUR 1120.78
+- Audit status: CLEAR
+- Approval: false
+- Duration: 155.91 seconds
+
+### Limitations
+
+- Small evaluation dataset
+- Linear vector search
+- Limited deterministic citation recovery
+- Model-generated delivery commentary contradicted the
+  structured freight calculation
+- No comprehensive prompt injection protection
+- No automatic policy consistency verification
+

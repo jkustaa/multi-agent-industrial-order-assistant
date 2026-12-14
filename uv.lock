@@ -333,11 +333,15 @@ name = "multi-agent-industrial-order-assistant"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "pydantic" },
     { name = "strands-agents", extra = ["ollama"] },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "strands-agents", extras = ["ollama"], specifier = ">=1.69.0" }]
+requires-dist = [
+    { name = "pydantic", specifier = ">=2.14.4,<3" },
+    { name = "strands-agents", extras = ["ollama"], specifier = ">=1.69.0" },
+]
 
 [[package]]
 name = "ollama"

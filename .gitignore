@@ -57,3 +57,4 @@ logs/
 # IDE settings
 .idea/
 .vscode/
+/data/runtime/knowledge11.sqlite3*

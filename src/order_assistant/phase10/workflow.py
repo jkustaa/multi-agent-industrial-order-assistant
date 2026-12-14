@@ -4,8 +4,8 @@ from order_assistant.phase9.workflow import run as previous
 from .intake import intake
 
 
-def run(message, email=""):
-    return previous(message, email, structured_intake=intake)
+def run(message, email="", *, delivery_context=None):
+    return previous(message, email, structured_intake=intake, delivery_context=delivery_context)
 
 
 if __name__ == "__main__":

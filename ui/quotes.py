@@ -76,12 +76,29 @@ def render_log(slot, events):
 
 if "draft" not in state:
     st.title("New quote")
-    st.caption("Paste a customer request in Finnish or English.")
+    mode = st.radio("Request source", ["Paste text", "Upload file"], horizontal=True,
+                    label_visibility="collapsed")
     with st.form("quote"):
         email = st.text_input("Customer email", value=state.email)
-        message = st.text_area("Request", value=state.message, height=152, max_chars=800)
+        if mode == "Paste text":
+            message = st.text_area("Request", value=state.message, height=152, max_chars=800)
+        else:
+            upload = st.file_uploader("Customer request", type=["pdf", "eml", "txt"],
+                                      max_upload_size=5)
+            st.caption("One file up to 5 MB. Use a text-based PDF, email or plain text.")
         submit = st.form_submit_button("Create draft", type="primary", use_container_width=True)
     if submit:
+        source = None
+        if mode == "Upload file":
+            if upload is None:
+                st.error("Choose a request file.")
+                st.stop()
+            from order_assistant.uploads import extract_upload
+            try:
+                message, source = extract_upload(upload.name, upload.getvalue(), email)
+            except ValueError as exc:
+                st.error(str(exc))
+                st.stop()
         state.email, state.message = email.strip(), message.strip()
         if not state.message or not state.email:
             st.error("Enter the customer email and request.")
@@ -109,6 +126,8 @@ if "draft" not in state:
                             result = {"error": response.status_code}
                 progress.empty()
                 if "draft" in result:
+                    if source:
+                        result["draft"]["document_source"] = source
                     state.events = events
                     state.draft = result["draft"]
                     st.rerun()
@@ -153,6 +172,10 @@ if total:
 with st.expander("Agent activity"):
     render_log(st.empty(), state.get("events", []))
 with st.expander("Request and sources"):
+    if "document_source" in draft:
+        source = draft["document_source"]
+        st.text(source["filename"])
+        st.caption("SHA-256 · " + source["sha256"])
     st.text(state.message)
     for source in delivery.get("policy_sources", []):
         st.text(source["source"])

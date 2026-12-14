@@ -73,3 +73,71 @@ product identities against a verified product catalog.
 
 Evaluate the revised extraction prompt before introducing
 database tools.
+
+## Experiment 002 – Source-preserving order extraction
+
+Date: 2026-12-14
+
+### Objective
+
+Improve Finnish order extraction by restricting the agent
+to information extraction and preserving original product
+descriptions.
+
+### Changes
+
+- Removed the requirement to translate product descriptions.
+- Introduced explicit request type categories.
+- Defined required customer information.
+- Added explicit missing-field indicators.
+- Restricted the responsibility of the agent.
+
+### Configuration
+
+The language model, hardware, temperature, context window
+and maximum output token settings remained unchanged.
+
+### Results for the original quotation request
+
+| Metric | Initial prompt | Revised prompt |
+|---|---:|---:|
+| Correct product meaning | 0/6 | 6/6 |
+| Correct quantities | 6/6 | 6/6 |
+| Correct request classification | 1/2 | 2/2 |
+| Missing customer information detected | 0/2 | 2/2 |
+| First execution | 32.19 s | 35.14 s |
+| Second execution | 6.54 s | 10.67 s |
+
+### Additional customer request
+
+The agent received a new Finnish quotation request containing
+temperature sensors, variable frequency drives and bearings.
+
+Execution time: 15.29 seconds.
+
+### Findings
+
+- All product quantities were correctly extracted.
+- Product meanings were preserved.
+- Original product descriptions were grammatically modified.
+- The customer company and email were correctly extracted.
+- The missing delivery address was detected.
+- The quotation request was incorrectly classified as an order.
+- The requested delivery deadline lost semantic precision.
+
+### Conclusion
+
+Restricting the agent's responsibilities improved product
+extraction for the original test case.
+
+The additional test exposed remaining limitations in request
+classification and exact source-text preservation.
+
+The sample size is insufficient to establish general accuracy.
+
+### Next steps
+
+- Evaluate few-shot prompting.
+- Introduce repeatable evaluation cases.
+- Validate extracted information against the source text.
+- Compare local language models under equivalent conditions.

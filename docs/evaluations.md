@@ -930,3 +930,74 @@ The quotation remained an unapproved draft.
 - No automatic order approval
 - Limited evaluation dataset
 - Sequential local CPU inference
+
+## Experiment 013 - Structured document extraction
+
+### Date
+
+2026-12-14
+
+### Objective
+
+Replace the previous natural-language document response
+parser with schema-constrained structured extraction.
+
+### Implementation
+
+- Pydantic models with strict field validation
+- Native Ollama JSON Schema support
+- Strands agent integration
+- Original customer message verification
+- Restricted source-based recovery
+- Explicit extraction method tracking
+
+### Initial issues
+
+The initial structured output integration failed all three
+live evaluation cases.
+
+The Ollama provider reported unsupported ToolChoice behavior.
+
+Native Ollama JSON Schema generation was subsequently used
+through a custom Strands OllamaModel subclass.
+
+A remaining semantic extraction error incorrectly assigned
+a quantity of one to a request for fifteen pressure sensors.
+
+Source verification detected the inconsistency and prevented
+incorrect downstream processing.
+
+A restricted recovery mechanism was introduced for ambiguous
+single-product Finnish quotation requests.
+
+### Final evaluation
+
+All 12 deterministic validation checks passed.
+
+| Scenario | Extraction method | Duration | Result |
+|---|---|---:|---|
+| English quotation | Model | 74.58 s | PASS |
+| Finnish quotation | Model | 82.25 s | PASS |
+| Ambiguous Finnish product | Source recovery | 67.96 s | PASS |
+
+All three live integration scenarios passed.
+
+The ambiguous product request retained the original
+quantity and required clarification.
+
+Inventory and pricing were skipped for the ambiguous request.
+
+### Engineering observations
+
+Schema validation ensures structural consistency.
+
+Additional source verification remains necessary to detect
+semantically incorrect model output.
+
+### Limitations
+
+- Recovery supports a restricted Finnish request format.
+- Only document extraction currently uses Pydantic models.
+- The evaluation dataset remains limited.
+- The custom Ollama integration depends on the provider API.
+- Broader natural-language support requires further evaluation.

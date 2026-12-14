@@ -91,3 +91,64 @@ def ask_inventory_agent(product_id: str) -> str:
     print("=" * 60)
 
     return response
+
+
+def create_order_intake_tool(customer_message: str):
+    """Create an order intake tool bound to the original customer message."""
+
+    from order_assistant.agents.order_intake import (
+        create_order_intake_agent,
+    )
+
+    @tool
+    def ask_order_intake_agent() -> str:
+        """Analyze the original customer order or quotation request.
+
+        Use this tool when the customer wants to place an order,
+        requests a quotation or provides a list of products to purchase.
+
+        The original customer message is supplied automatically.
+
+        Returns:
+            Extracted order information from the order intake agent.
+        """
+
+        print("\n" + "=" * 60)
+        print("[DELEGATION] Orchestrator -> Order Intake Agent")
+        print("[INPUT] Original customer message")
+        print("=" * 60)
+
+        intake_agent = create_order_intake_agent()
+
+        start_time = time.perf_counter()
+
+        result = intake_agent(
+            customer_message,
+            limits={"turns": 3},
+        )
+
+        elapsed_time = time.perf_counter() - start_time
+
+        response = str(result).strip()
+
+        print("\n[ORDER INTAKE AGENT COMPLETED]")
+        print(f"Execution time: {elapsed_time:.2f} seconds")
+        print(f"Stop reason: {result.stop_reason}")
+        print(f"Response:\n{response}")
+
+        if result.stop_reason != "end_turn":
+            raise RuntimeError(
+                "Order intake agent did not finish normally."
+            )
+
+        if not response:
+            raise RuntimeError(
+                "Order intake agent returned an empty response."
+            )
+
+        print("[RETURN] Order Intake Agent -> Orchestrator")
+        print("=" * 60)
+
+        return response
+
+    return ask_order_intake_agent

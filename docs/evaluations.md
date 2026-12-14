@@ -517,3 +517,82 @@ preserved specialist output in the evaluated requests.
 - Retrieve inventory information for multiple order lines.
 - Introduce typed agent outputs.
 - Expand automated regression testing.
+
+## Experiment 008 - Verified inventory tool result retrieval
+
+### Date
+
+2026-12-14
+
+### Objective
+
+Retrieve original SQLite-backed inventory results through a
+Strands agent without requiring the language model to rewrite
+the returned inventory information.
+
+### Implementation
+
+The inventory workflow uses BeforeToolsEvent to validate the
+requested tool name, product identifier and tool call count.
+
+AfterToolsEvent captures the original serialized tool result
+and terminates the agent loop.
+
+Python validates the returned inventory record before exposing
+it to downstream workflow components.
+
+### Evaluation results
+
+| Product | Expected | Actual | Duration |
+|---|---:|---:|---:|
+| PS-100 | 48 | 48 | 4.34 s |
+| EM-150 | 8 | 8 | 5.25 s |
+| BV-050 | 0 | 0 | 4.65 s |
+| UNKNOWN-999 | NOT_FOUND | NOT_FOUND | 4.42 s |
+
+All four integration test cases passed.
+
+Total evaluation duration was 18.72 seconds.
+
+An additional initial PS-100 execution took 29.25 seconds.
+
+Each evaluated request completed exactly one successful
+inventory tool call.
+
+Every captured inventory record matched the corresponding
+direct SQLite lookup.
+
+### Validation tests
+
+The deterministic validation tests covered:
+
+- Product identifier normalization
+- Empty and malformed identifiers
+- Unexpected input characters
+- Product identifier mismatches
+- Negative stock quantities
+- Invalid stock quantity types
+- Unexpected data sources
+- Unsupported inventory statuses
+- Missing units
+- Unknown products
+
+All executed validation checks passed.
+
+### Engineering observations
+
+The workflow separates language model tool selection from
+business-critical inventory data processing.
+
+The application distinguishes between an existing product
+with zero available stock and an unknown product.
+
+### Limitations
+
+- Only four product lookup cases were evaluated.
+- Timing measurements are preliminary.
+- Product identifier validation supports a restricted format.
+- Inventory data is a read-only snapshot.
+- No inventory reservation is performed.
+- Input validation tests do not establish comprehensive
+  protection against prompt injection.

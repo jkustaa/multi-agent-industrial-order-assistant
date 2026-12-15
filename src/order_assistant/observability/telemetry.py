@@ -1,7 +1,8 @@
 """Operational JSON events for the local API."""
-from contextvars import ContextVar
+
 import json
 import logging
+from contextvars import ContextVar
 from time import monotonic
 from uuid import uuid4
 
@@ -18,7 +19,9 @@ def record(event, **fields):
 
 
 async def invalid_request(request, error: RequestValidationError):
-    return JSONResponse({"detail": "Invalid request. Check required fields and values."}, status_code=422)
+    return JSONResponse(
+        {"detail": "Invalid request. Check required fields and values."}, status_code=422
+    )
 
 
 class RequestLog:
@@ -49,6 +52,11 @@ class RequestLog:
             await self.app(scope, receive, forward)
         finally:
             route = getattr(scope.get("route"), "path", "unmatched")
-            record("http_finished", route=route, status=status, complete=complete,
-                   elapsed_ms=round((monotonic()-started)*1000))
+            record(
+                "http_finished",
+                route=route,
+                status=status,
+                complete=complete,
+                elapsed_ms=round((monotonic() - started) * 1000),
+            )
             request_id.reset(token)

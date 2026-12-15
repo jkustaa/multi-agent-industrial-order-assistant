@@ -1,4 +1,5 @@
 """One local file per quotation. Keep uploaded names out of filesystem paths."""
+
 from pathlib import Path
 from tempfile import TemporaryDirectory
 

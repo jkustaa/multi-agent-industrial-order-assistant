@@ -2,7 +2,6 @@
 
 import re
 
-
 SKU = r"[A-Z]{2,12}-[0-9]{3,4}"
 QTY = r"[1-9][0-9]{0,5}"
 CITY = r"[A-Za-zÄÖÅäöå-]+"
@@ -45,19 +44,12 @@ def verified_lines(
             break
 
     else:
-        raise ValueError(
-            "Unsupported quotation format. Manual review required."
-        )
+        raise ValueError("Unsupported quotation format. Manual review required.")
 
-    lines = [
-        (sku, int(quantity))
-        for quantity, sku in re.findall(item, source[1])
-    ]
+    lines = [(sku, int(quantity)) for quantity, sku in re.findall(item, source[1])]
 
     if len({sku for sku, _ in lines}) != len(lines):
-        raise ValueError(
-            "Duplicate SKU. Manual review required."
-        )
+        raise ValueError("Duplicate SKU. Manual review required.")
 
     output = re.fullmatch(
         rf"Request type:\s*-?\s*QUOTATION\s+Products:\s*"
@@ -69,18 +61,11 @@ def verified_lines(
     )
 
     if not output:
-        raise ValueError(
-            "Incomplete or unexpected intake response."
-        )
+        raise ValueError("Incomplete or unexpected intake response.")
 
-    extracted = [
-        (sku, int(quantity))
-        for quantity, sku in re.findall(ROW, output[1])
-    ]
+    extracted = [(sku, int(quantity)) for quantity, sku in re.findall(ROW, output[1])]
 
     if extracted != lines or output["city"] != source["city"]:
-        raise ValueError(
-            "Product, quantity or city mismatch."
-        )
+        raise ValueError("Product, quantity or city mismatch.")
 
     return lines

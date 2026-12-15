@@ -1,15 +1,26 @@
 import pytest
 from fastapi.testclient import TestClient
+
 from order_assistant import api
 
 client = TestClient(api.app, base_url="http://127.0.0.1")
 url = "/v1/quotations"
-body = {"message": "Please quote 10 units of PS-100 for delivery to Tampere.",
-        "email": "purchasing@example.com"}
+body = {
+    "message": "Please quote 10 units of PS-100 for delivery to Tampere.",
+    "email": "purchasing@example.com",
+}
 
 
-@pytest.mark.parametrize("change", [{"approved": True}, {"price": 0}, {"message": " "},
-                                    {"message": "x"*801}, {"email": "invalid"}])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"approved": True},
+        {"price": 0},
+        {"message": " "},
+        {"message": "x" * 801},
+        {"email": "invalid"},
+    ],
+)
 def test_invalid_input(change, monkeypatch):
     monkeypatch.setattr(api, "run", lambda *a, **kw: pytest.fail("Unexpected call"))
     assert client.post(url, json=body | change).status_code == 422
@@ -27,10 +38,17 @@ def test_draft(monkeypatch, status):
         assert (message, email) == (body["message"], body["email"])
         assert delivery_context is api.policies
         clear = status == "DRAFT_ONLY"
-        return dict(status=status, approved=False, issues=[] if clear else ["Check stock"],
-                    inventory=[], pricing=None, seconds=1, trace=["private"],
-                    audit={"audit_status": "CLEAR" if clear else status},
-                    totals={"total_incl_vat_cents": 112078} if clear else None)
+        return dict(
+            status=status,
+            approved=False,
+            issues=[] if clear else ["Check stock"],
+            inventory=[],
+            pricing=None,
+            seconds=1,
+            trace=["private"],
+            audit={"audit_status": "CLEAR" if clear else status},
+            totals={"total_incl_vat_cents": 112078} if clear else None,
+        )
 
     monkeypatch.setattr(api, "run", runner)
     response = client.post(url, json=body)

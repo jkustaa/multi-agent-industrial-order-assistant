@@ -1,14 +1,11 @@
 """Initial industrial order intake agent using Strands and Ollama."""
 
-from os import getenv
-
-ORDER_OLLAMA_URL = getenv("ORDER_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
-
 import time
 
 from strands import Agent
 from strands.models.ollama import OllamaModel
 
+from order_assistant.settings import ORDER_OLLAMA_URL
 
 OLLAMA_HOST = ORDER_OLLAMA_URL
 MODEL_ID = "qwen2.5:3b"

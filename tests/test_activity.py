@@ -1,5 +1,7 @@
 import json
+
 from fastapi.testclient import TestClient
+
 from order_assistant import api
 from order_assistant.observability.activity import observe
 
@@ -7,8 +9,9 @@ client = TestClient(api.app, base_url="http://127.0.0.1")
 
 
 def events():
-    response = client.post("/v1/quotations/stream",
-                           json={"message": "Test", "email": "buyer@example.com"})
+    response = client.post(
+        "/v1/quotations/stream", json={"message": "Test", "email": "buyer@example.com"}
+    )
     assert response.headers["content-type"].startswith("application/x-ndjson")
     return [json.loads(line) for line in response.iter_lines()]
 
@@ -16,13 +19,23 @@ def events():
 def test_stream(monkeypatch):
     def run(*args, **kwargs):
         observe("inventory", observe, "get_product_stock", lambda: 48)
-        return dict(status="REVIEW_REQUIRED", approved=False, issues=["Review"],
-                    inventory=[], pricing=None, seconds=1)
+        return dict(
+            status="REVIEW_REQUIRED",
+            approved=False,
+            issues=["Review"],
+            inventory=[],
+            pricing=None,
+            seconds=1,
+        )
 
     monkeypatch.setattr(api, "run", run)
     records = events()
-    assert [r["event"] for r in records[:-1]] == ["inventory", "get_product_stock",
-                                                   "get_product_stock", "inventory"]
+    assert [r["event"] for r in records[:-1]] == [
+        "inventory",
+        "get_product_stock",
+        "get_product_stock",
+        "inventory",
+    ]
     assert records[-1]["draft"]["approved"] is False
 
 

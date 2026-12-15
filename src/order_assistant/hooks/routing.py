@@ -16,11 +16,7 @@ class SingleDelegation(HookProvider):
         registry.add_callback(AfterToolsEvent, self.after)
 
     def before(self, event: BeforeToolsEvent) -> None:
-        calls = [
-            block["toolUse"]
-            for block in event.message["content"]
-            if "toolUse" in block
-        ]
+        calls = [block["toolUse"] for block in event.message["content"] if "toolUse" in block]
 
         allowed = {
             "ask_inventory_agent",
@@ -31,9 +27,7 @@ class SingleDelegation(HookProvider):
             event.cancel = "Expected exactly one allowed specialist."
 
     def after(self, event: AfterToolsEvent) -> None:
-        event.end_turn = (
-            "Specialist request failed. Please review the request."
-        )
+        event.end_turn = "Specialist request failed. Please review the request."
 
         blocks = event.message["content"]
 

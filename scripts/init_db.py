@@ -6,7 +6,6 @@ from order_assistant.database.connection import (
     initialize_database,
 )
 
-
 EXPECTED_TABLES = {
     "customers",
     "product_categories",
@@ -51,25 +50,15 @@ def main() -> None:
         missing_tables = EXPECTED_TABLES - tables
 
         if missing_tables:
-            raise RuntimeError(
-                f"Missing tables: {sorted(missing_tables)}"
-            )
+            raise RuntimeError(f"Missing tables: {sorted(missing_tables)}")
 
-        foreign_keys = connection.execute(
-            "PRAGMA foreign_keys"
-        ).fetchone()[0]
+        foreign_keys = connection.execute("PRAGMA foreign_keys").fetchone()[0]
 
-        query_only = connection.execute(
-            "PRAGMA query_only"
-        ).fetchone()[0]
+        query_only = connection.execute("PRAGMA query_only").fetchone()[0]
 
-        integrity = connection.execute(
-            "PRAGMA integrity_check"
-        ).fetchall()
+        integrity = connection.execute("PRAGMA integrity_check").fetchall()
 
-        foreign_key_errors = connection.execute(
-            "PRAGMA foreign_key_check"
-        ).fetchall()
+        foreign_key_errors = connection.execute("PRAGMA foreign_key_check").fetchall()
 
         print("\n=== DATABASE CHECKS ===")
         print(f"Table count: {len(tables)}")

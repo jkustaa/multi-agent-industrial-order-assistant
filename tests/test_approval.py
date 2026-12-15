@@ -8,19 +8,33 @@ from order_assistant.services.approval import ApprovalConflict, check_snapshot, 
 @pytest.fixture
 def draft():
     from order_assistant.domain.pricing import totals
+
     price = dict(subtotal_cents=85405, currency="EUR")
     delivery = dict(city="Tampere", indicative_business_days=3)
-    return dict(status="DRAFT_ONLY", approved=False, issues=[],
-                audit=dict(audit_status="CLEAR", issues=[]),
-                inventory=[dict(sku="PS-100", requested=10)], pricing=price,
-                delivery=delivery, totals=totals(price, delivery))
+    return dict(
+        status="DRAFT_ONLY",
+        approved=False,
+        issues=[],
+        audit=dict(audit_status="CLEAR", issues=[]),
+        inventory=[dict(sku="PS-100", requested=10)],
+        pricing=price,
+        delivery=delivery,
+        totals=totals(price, delivery),
+    )
 
 
-@pytest.mark.parametrize("change", [
-    {"approved": True}, {"issues": ["Check"]}, {"audit": None},
-    {"status": "REVIEW_REQUIRED"}, {"inventory": []}, {"totals": {}},
-    {"inventory": [{"sku": "PS-100", "requested": -1}]},
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"approved": True},
+        {"issues": ["Check"]},
+        {"audit": None},
+        {"status": "REVIEW_REQUIRED"},
+        {"inventory": []},
+        {"totals": {}},
+        {"inventory": [{"sku": "PS-100", "requested": -1}]},
+    ],
+)
 def test_invalid_snapshot(draft, change):
     with pytest.raises(ApprovalConflict):
         check_snapshot(draft | change, draft["pricing"], {"PS-100": 48})
@@ -42,7 +56,9 @@ def test_transaction_and_duplicate(draft):
 
     def load(conn, key):
         assert conn.in_transaction
-        return None if conn.execute("SELECT id FROM receipts WHERE id=?", (key,)).fetchone() else draft
+        return (
+            None if conn.execute("SELECT id FROM receipts WHERE id=?", (key,)).fetchone() else draft
+        )
 
     def recheck(conn, snapshot):
         assert conn.in_transaction

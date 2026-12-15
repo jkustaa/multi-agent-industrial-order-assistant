@@ -6,7 +6,6 @@ from order_assistant.database.repositories.products import (
     ProductRepository,
 )
 
-
 CASES = [
     ("PS-100", "UNIQUE", ["PS-100"]),
     ("ps-100", "UNIQUE", ["PS-100"]),
@@ -80,24 +79,16 @@ def main() -> None:
     print("=" * 75)
 
     for query, expected_status, expected_skus in CASES:
-
         try:
             result = repository.search(query)
 
-            actual_skus = [
-                item["sku"]
-                for item in result["candidates"]
-            ]
+            actual_skus = [item["sku"] for item in result["candidates"]]
 
             if result["status"] != expected_status:
-                raise AssertionError(
-                    f"Unexpected status: {result['status']}"
-                )
+                raise AssertionError(f"Unexpected status: {result['status']}")
 
             if actual_skus != expected_skus:
-                raise AssertionError(
-                    f"Expected {expected_skus}, got {actual_skus}"
-                )
+                raise AssertionError(f"Expected {expected_skus}, got {actual_skus}")
 
             if result["candidate_count"] != len(expected_skus):
                 raise AssertionError("Candidate count mismatch.")
@@ -105,10 +96,7 @@ def main() -> None:
             if result["source"] != "sqlite:products,product_aliases":
                 raise AssertionError("Unexpected data source.")
 
-            print(
-                f"PASS | {query!r} | "
-                f"{result['status']} | {actual_skus}"
-            )
+            print(f"PASS | {query!r} | {result['status']} | {actual_skus}")
 
             passed += 1
 
@@ -118,7 +106,6 @@ def main() -> None:
     print("\n=== INVALID INPUT VALIDATION ===")
 
     for query, expected_error in INVALID_INPUTS:
-
         try:
             repository.search(query)
 

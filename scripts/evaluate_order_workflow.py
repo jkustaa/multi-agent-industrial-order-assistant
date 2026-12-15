@@ -4,7 +4,6 @@ from time import perf_counter
 
 from order_assistant.workflows.order_workflow import check_quotation
 
-
 # Each row contains SKU, requested, available, shortage and line status.
 
 CASES = [
@@ -51,22 +50,15 @@ CASES = [
 def evaluate(overall, expected):
     """Run a complete quotation workflow and verify its results."""
 
-    items = " and ".join(
-        f"{row[1]} units of {row[0]}"
-        for row in expected
-    )
+    items = " and ".join(f"{row[1]} units of {row[0]}" for row in expected)
 
-    message = (
-        f"Please provide a quotation for {items}. "
-        "Delivery to Tampere."
-    )
+    message = f"Please provide a quotation for {items}. Delivery to Tampere."
 
     result = check_quotation(message)
 
     actual = []
 
     for line in result["lines"]:
-
         run = line["execution"]
 
         if (
@@ -80,9 +72,7 @@ def evaluate(overall, expected):
             1,
             "end_turn",
         ):
-            raise AssertionError(
-                f"Unexpected lookup: {line}"
-            )
+            raise AssertionError(f"Unexpected lookup: {line}")
 
         actual.append(
             (
@@ -109,9 +99,7 @@ def evaluate(overall, expected):
     )
 
     if observed != wanted:
-        raise AssertionError(
-            f"Expected {wanted}, got {observed}"
-        )
+        raise AssertionError(f"Expected {wanted}, got {observed}")
 
     print("\n=== VERIFIED RESULT ===")
 
@@ -126,10 +114,7 @@ def evaluate(overall, expected):
 
     print(f"Overall availability: {result['availability']}")
 
-    print(
-        f"Workflow duration: "
-        f"{result['elapsed_seconds']:.2f} seconds"
-    )
+    print(f"Workflow duration: {result['elapsed_seconds']:.2f} seconds")
 
 
 def main():
@@ -142,7 +127,6 @@ def main():
         CASES,
         start=1,
     ):
-
         print("\n" + "=" * 70)
         print(f"TEST {index}/{len(CASES)}: {name}")
         print("=" * 70)

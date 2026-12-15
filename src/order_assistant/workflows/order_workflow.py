@@ -26,13 +26,8 @@ def check_quotation(message: str) -> dict:
         "ask_order_intake_agent": 1,
     }
 
-    if (
-        intake["stop_reason"] != "end_turn"
-        or intake["delegations"] != expected
-    ):
-        raise RuntimeError(
-            "Unexpected intake routing or termination."
-        )
+    if intake["stop_reason"] != "end_turn" or intake["delegations"] != expected:
+        raise RuntimeError("Unexpected intake routing or termination.")
 
     print("\n[STEP 2/4] Validating extracted order lines")
 
@@ -55,7 +50,6 @@ def check_quotation(message: str) -> dict:
     statuses = set()
 
     for sku, quantity in lines:
-
         lookup = retrieve_inventory(sku)
 
         stock = lookup["inventory"]
@@ -64,13 +58,11 @@ def check_quotation(message: str) -> dict:
             raise ValueError("Inventory SKU mismatch.")
 
         if stock["status"] == "NOT_FOUND":
-
             available = None
             shortage = None
             status = "NOT_FOUND"
 
         elif stock["status"] == "FOUND":
-
             available = stock["available_stock"]
 
             shortage = max(0, quantity - available)
@@ -107,11 +99,7 @@ def check_quotation(message: str) -> dict:
     else:
         overall = "AVAILABLE"
 
-    delivery_city = (
-        message.strip()
-        .removesuffix(".")
-        .rsplit(" ", 1)[-1]
-    )
+    delivery_city = message.strip().removesuffix(".").rsplit(" ", 1)[-1]
 
     return {
         "request_type": "QUOTATION",
@@ -137,29 +125,14 @@ def print_summary(result: dict) -> None:
 
     print("\n" + "-" * 80)
 
-    print(
-        f"{'Product':<15}"
-        f"{'Requested':>12}"
-        f"{'Available':>12}"
-        f"{'Shortage':>12}"
-        f"{'Status':>22}"
-    )
+    print(f"{'Product':<15}{'Requested':>12}{'Available':>12}{'Shortage':>12}{'Status':>22}")
 
     print("-" * 80)
 
     for line in result["lines"]:
+        available = line["available"] if line["available"] is not None else "N/A"
 
-        available = (
-            line["available"]
-            if line["available"] is not None
-            else "N/A"
-        )
-
-        shortage = (
-            line["shortage"]
-            if line["shortage"] is not None
-            else "N/A"
-        )
+        shortage = line["shortage"] if line["shortage"] is not None else "N/A"
 
         print(
             f"{line['product_id']:<15}"
@@ -173,27 +146,15 @@ def print_summary(result: dict) -> None:
 
     print("\n=== EXECUTION METRICS ===")
 
-    print(
-        "Order intake delegations: "
-        f"{result['intake']['delegations']['ask_order_intake_agent']}"
-    )
+    print(f"Order intake delegations: {result['intake']['delegations']['ask_order_intake_agent']}")
 
-    inventory_calls = sum(
-        line["execution"]["successful_calls"]
-        for line in result["lines"]
-    )
+    inventory_calls = sum(line["execution"]["successful_calls"] for line in result["lines"])
 
     print(f"Inventory tool calls: {inventory_calls}")
 
-    print(
-        "Intake duration: "
-        f"{result['intake']['elapsed_seconds']:.2f} seconds"
-    )
+    print(f"Intake duration: {result['intake']['elapsed_seconds']:.2f} seconds")
 
-    print(
-        "Total workflow duration: "
-        f"{result['elapsed_seconds']:.2f} seconds"
-    )
+    print(f"Total workflow duration: {result['elapsed_seconds']:.2f} seconds")
 
     print("\nInventory reservation: NOT PERFORMED")
     print("Order approval: NOT PERFORMED")

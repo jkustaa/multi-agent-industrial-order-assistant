@@ -4,14 +4,12 @@ from order_assistant.database.connection import (
     DATABASE_PATH,
     get_connection,
 )
-
 from order_assistant.database.seed_data import (
     CATEGORIES,
     CUSTOMERS,
     DISCOUNT_RULES,
     PRODUCTS,
 )
-
 
 EXPECTED_COUNTS = {
     "product_categories": 10,
@@ -28,9 +26,7 @@ def get_counts(connection) -> dict[str, int]:
     """Count rows in the fixed set of seed tables."""
 
     return {
-        table: connection.execute(
-            f"SELECT COUNT(*) FROM {table}"
-        ).fetchone()[0]
+        table: connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
         for table in EXPECTED_COUNTS
     }
 
@@ -39,9 +35,7 @@ def seed_database() -> None:
     """Insert synthetic data into an empty database."""
 
     if not DATABASE_PATH.is_file():
-        raise FileNotFoundError(
-            "Database not found. Run scripts/init_db.py first."
-        )
+        raise FileNotFoundError("Database not found. Run scripts/init_db.py first.")
 
     with get_connection(read_only=False) as connection:
         connection.execute("BEGIN IMMEDIATE")
@@ -74,9 +68,7 @@ def seed_database() -> None:
 
         category_ids = {
             row["category_code"]: row["id"]
-            for row in connection.execute(
-                "SELECT id, category_code FROM product_categories"
-            )
+            for row in connection.execute("SELECT id, category_code FROM product_categories")
         }
 
         print("Inserting customers...")
@@ -99,9 +91,7 @@ def seed_database() -> None:
 
         customer_ids = {
             row["customer_code"]: row["id"]
-            for row in connection.execute(
-                "SELECT id, customer_code FROM customers"
-            )
+            for row in connection.execute("SELECT id, customer_code FROM customers")
         }
 
         print("Inserting products, aliases, prices and inventory...")
@@ -180,17 +170,9 @@ def seed_database() -> None:
         print("Inserting discount rules...")
 
         for customer, category, minimum, discount in DISCOUNT_RULES:
-            customer_id = (
-                customer_ids[customer]
-                if customer is not None
-                else None
-            )
+            customer_id = customer_ids[customer] if customer is not None else None
 
-            category_id = (
-                category_ids[category]
-                if category is not None
-                else None
-            )
+            category_id = category_ids[category] if category is not None else None
 
             connection.execute(
                 """
@@ -208,18 +190,12 @@ def seed_database() -> None:
         actual_counts = get_counts(connection)
 
         if actual_counts != EXPECTED_COUNTS:
-            raise RuntimeError(
-                f"Unexpected row counts: {actual_counts}"
-            )
+            raise RuntimeError(f"Unexpected row counts: {actual_counts}")
 
-        violations = connection.execute(
-            "PRAGMA foreign_key_check"
-        ).fetchall()
+        violations = connection.execute("PRAGMA foreign_key_check").fetchall()
 
         if violations:
-            raise RuntimeError(
-                f"Foreign key violations: {len(violations)}"
-            )
+            raise RuntimeError(f"Foreign key violations: {len(violations)}")
 
         print("\n=== INSERTED RECORDS ===")
 

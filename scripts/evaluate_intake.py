@@ -5,7 +5,6 @@ import time
 
 from order_assistant.agents.order_intake import create_order_intake_agent
 
-
 TEST_CASES = [
     {
         "name": "Finnish quotation - Tampere",
@@ -40,10 +39,7 @@ TEST_CASES = [
     },
     {
         "name": "Finnish confirmed order",
-        "message": (
-            "Tilaamme 7 relettä ja 12 sulaketta. "
-            "Toimitus Helsinkiin."
-        ),
+        "message": ("Tilaamme 7 relettä ja 12 sulaketta. Toimitus Helsinkiin."),
         "expected_type": "ORDER",
         "expected_products": [
             (7, "relettä"),
@@ -64,9 +60,7 @@ TEST_CASES = [
     },
     {
         "name": "Availability inquiry",
-        "message": (
-            "Hei, onko teillä teollisuuspumppuja varastossa?"
-        ),
+        "message": ("Hei, onko teillä teollisuuspumppuja varastossa?"),
         "expected_type": "UNKNOWN",
         "expected_products": [],
     },
@@ -170,22 +164,13 @@ def main() -> None:
 
     print(f"Test cases: {len(TEST_CASES)}")
 
-    print(
-        f"Correct classifications: "
-        f"{correct_types}/{len(TEST_CASES)}"
-    )
+    print(f"Correct classifications: {correct_types}/{len(TEST_CASES)}")
 
-    print(
-        f"Exact product matches: "
-        f"{correct_products}/{total_products}"
-    )
+    print(f"Exact product matches: {correct_products}/{total_products}")
 
     print(f"Total inference time: {total_time:.2f} seconds")
 
-    print(
-        f"Average inference time: "
-        f"{total_time / len(TEST_CASES):.2f} seconds"
-    )
+    print(f"Average inference time: {total_time / len(TEST_CASES):.2f} seconds")
 
 
 if __name__ == "__main__":

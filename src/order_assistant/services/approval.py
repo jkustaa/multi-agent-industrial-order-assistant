@@ -1,4 +1,5 @@
 """Approval transaction for a server-held quote snapshot."""
+
 from order_assistant.domain.pricing import totals
 
 
@@ -9,9 +10,14 @@ class ApprovalConflict(ValueError):
 def check_snapshot(draft, current_price, available):
     """Reject changed commercial terms or insufficient free stock."""
     audit = draft.get("audit") or {}
-    if (draft.get("status") != "DRAFT_ONLY" or draft.get("approved") is not False
-            or draft.get("failed") or draft.get("issues") != []
-            or audit.get("audit_status") != "CLEAR" or audit.get("issues") != []):
+    if (
+        draft.get("status") != "DRAFT_ONLY"
+        or draft.get("approved") is not False
+        or draft.get("failed")
+        or draft.get("issues") != []
+        or audit.get("audit_status") != "CLEAR"
+        or audit.get("issues") != []
+    ):
         raise ApprovalConflict("Draft requires review")
     rows = draft.get("inventory") or []
     if not rows or len({r["sku"] for r in rows}) != len(rows):

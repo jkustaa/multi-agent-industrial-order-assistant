@@ -1,4 +1,8 @@
 """Typed quotation intake. Reject unsupported evidence before inventory."""
+from os import getenv
+
+ORDER_OLLAMA_URL = getenv("ORDER_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+
 from order_assistant.activity import observe
 import re
 from time import perf_counter
@@ -34,7 +38,7 @@ class DocumentModel(OllamaModel):
 
 
 def model(provider=OllamaModel):
-    return provider(host="http://127.0.0.1:11434", model_id="qwen2.5:3b",
+    return provider(host=ORDER_OLLAMA_URL, model_id="qwen2.5:3b",
                        max_tokens=384, temperature=0.0, options={"num_ctx": 2048},
                        ollama_client_args={"timeout": 180.0, "trust_env": False})
 

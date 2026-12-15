@@ -16,7 +16,7 @@ from order_assistant.phase10.workflow import run
 from order_assistant.rag.quotation import policies
 
 app = FastAPI(title="Industrial Order Assistant", version="0.1.0")
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "api"])
 app.add_middleware(RequestLog)
 app.add_exception_handler(RequestValidationError, invalid_request)
 app.include_router(decisions.router)

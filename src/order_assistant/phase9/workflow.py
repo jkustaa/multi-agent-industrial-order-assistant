@@ -1,4 +1,8 @@
 """Sequential Strands specialists with request-scoped read-only tools."""
+from os import getenv
+
+ORDER_OLLAMA_URL = getenv("ORDER_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+
 from order_assistant.activity import observe
 import argparse
 import json
@@ -42,7 +46,7 @@ def execute_specialist(role, action, trace):
         attempts.append(len(calls))
 
     agent = Agent(name=role + "_agent", tools=[read_bound_data], callback_handler=None,
-                  model=OllamaModel(host="http://127.0.0.1:11434", model_id="qwen2.5:3b",
+                  model=OllamaModel(host=ORDER_OLLAMA_URL, model_id="qwen2.5:3b",
                                     temperature=0.0, max_tokens=240 if role == 'pricing' else 120, options={"num_ctx": 2048},
                                     ollama_client_args={"timeout": 180.0, "trust_env": False}),
                   system_prompt=f"You are the {role} specialist. Call {name} once with no arguments. "

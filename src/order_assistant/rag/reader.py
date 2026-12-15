@@ -1,4 +1,8 @@
 """Evidence selection with deterministic citations."""
+from os import getenv
+
+ORDER_OLLAMA_URL = getenv("ORDER_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+
 import argparse
 import json
 import re
@@ -30,7 +34,7 @@ def search_knowledge(question: str) -> str:
 def ask(question, lang):
     hits = json.loads(search_knowledge(question))
     agent = Agent(name="knowledge_reader",callback_handler=None,
-        model=Selector(host="http://127.0.0.1:11434",model_id="qwen2.5:3b",
+        model=Selector(host=ORDER_OLLAMA_URL,model_id="qwen2.5:3b",
                        max_tokens=96,temperature=0.0,options={"num_ctx":2048},
                        ollama_client_args={"timeout":180,"trust_env":False}),
         system_prompt='Select only numbered passages that directly answer the question. '

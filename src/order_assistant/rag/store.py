@@ -1,4 +1,8 @@
 """Small exact cosine index over company Markdown sections."""
+from os import getenv
+
+ORDER_OLLAMA_URL = getenv("ORDER_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+
 import hashlib
 import json
 import math
@@ -30,7 +34,7 @@ def sections():
 
 
 def embed(texts):
-    client = Client(host="http://127.0.0.1:11434", timeout=180, trust_env=False)
+    client = Client(host=ORDER_OLLAMA_URL, timeout=180, trust_env=False)
     vectors = client.embed(model=MODEL, input=texts, truncate=False, keep_alive="30s").embeddings
     if len(vectors) != len(texts):
         raise ValueError("Incomplete embedding batch")

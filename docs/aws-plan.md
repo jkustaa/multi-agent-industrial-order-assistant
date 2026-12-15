@@ -1,6 +1,6 @@
 # Amazon Bedrock for quotation QA
 
-This integration is local work after v1.0.0. The offline demo exercises the real
+Introduced in v1.1.0. The offline demo exercises the real
 [Strands BedrockModel](https://strandsagents.com/docs/api/python/strands.models.bedrock/index)
 and Boto3 client. [Botocore Stubber](https://botocore.amazonaws.com/v1/documentation/api/latest/reference/stubber.html)
 returns scripted responses before HTTP transport. No hosted inference was run.

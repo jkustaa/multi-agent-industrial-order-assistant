@@ -1,12 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-15
+
+[Release overview](release-notes.md)
 
 - Added optional Amazon Bedrock QA with an offline Converse simulation and a disabled-by-default hosted adapter. The local demo requires no AWS account.
+- Restricted QA tool output to the verdict and issue count for Bedrock.
+- Added Streamlit provider labels, Compose configuration and offline tests for privacy and provider failures.
 
 ## 1.0.0 - 2026-12-15
 
-[Release overview](release-notes.md)
+[Release overview](https://github.com/jkustaa/multi-agent-industrial-order-assistant/releases/tag/v1.0.0)
 
 ### Versioning
 

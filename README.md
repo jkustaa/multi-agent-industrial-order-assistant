@@ -171,12 +171,12 @@ All 36 trials passed application checks, including six that used source-based re
 
 [Results, limitations and trial data](docs/benchmark-results.md)
 
-See the [v1.0.0 release notes](release-notes.md), [changelog](CHANGELOG.md) and [local verification results](docs/release-verification-v1.0.0.md).
+See the [v1.1.0 release notes](release-notes.md), [changelog](CHANGELOG.md) and [v1.0.0 verification results](docs/release-verification-v1.0.0.md).
 
 ## Amazon Bedrock QA
 
 **Tested locally with the AWS SDK and simulated Bedrock responses.** This
-feature is on `main` after v1.0.0. Ollama remains the default for all roles.
+feature is available from v1.1.0. Ollama remains the default for all roles.
 Selecting `bedrock-stub` changes only the quality assurance (QA) agent.
 
 AWS-kokeilussa vain laadunvarmistusagentin malliyhteys vaihtuu.

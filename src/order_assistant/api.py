@@ -16,7 +16,7 @@ from order_assistant.observability.telemetry import RequestLog, invalid_request,
 from order_assistant.rag.quotation import policies
 from order_assistant.workflows.structured_quote import run
 
-app = FastAPI(title="Industrial Order Assistant", version="1.0.0")
+app = FastAPI(title="Industrial Order Assistant", version="1.1.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "api"])
 app.add_middleware(RequestLog)
 app.add_exception_handler(RequestValidationError, invalid_request)

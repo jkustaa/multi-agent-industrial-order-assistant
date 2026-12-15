@@ -1,21 +1,28 @@
-# v1.0.0 · Multi-Agent Industrial Order Assistant
+# v1.1.0 · Amazon Bedrock integration for quotation QA
 
-Turn a Finnish or English request into a priced quotation, inspect the evidence behind it and decide whether to reserve stock. This project uses fictional data from Westbay Industrial Supplies Oy.
+The quality assurance agent can now use the Strands `BedrockModel` adapter.
+Ollama remains the default. **The local Bedrock demo needs no AWS account,
+credentials or paid cloud services.**
 
-[Try the browser demo](https://jkustaa.github.io/multi-agent-industrial-order-assistant/) for a price estimate with delivery or pickup in Vaasa. The demo uses sample data and never sends an order. [Run the application locally](https://github.com/jkustaa/multi-agent-industrial-order-assistant#setup-on-macos-or-linux) to use the agents and check stock.
+## What changed
 
-## What happens before stock is reserved?
+- Select `ORDER_QA_PROVIDER=bedrock-stub` in the API environment or Docker Compose.
+  Streamlit labels simulated QA results. The other roles and embeddings stay on Ollama.
+- Strands and Boto3 issue two Converse calls. Botocore Stubber supplies the tool
+  request and final answer locally before HTTP transport.
+- The QA tool returns only the audit verdict and issue count. Python retains the
+  full issues and blocks approval on errors. Human confirmation and transactional
+  stock checks still apply.
 
-- Eight Strands agent roles process text, email or text-based PDF requests with local Ollama models. The operator can inspect tool activity and delivery policy citations.
-- Python checks extracted items against the request and calculates discounts, freight and VAT in integer cents. Ambiguous requests need review.
-- After explicit human confirmation, the application rechecks customer details, prices and stock. SQLite saves the order and reserves stock in one transaction.
+## Verification and limits
 
-## What did the comparison show?
+The offline suite covers request privacy, simulated provider errors, stock shortages
+and the Streamlit label. The Finnish email integration test uses local Ollama and
+simulated Bedrock responses. It checks for two policy citations and an unapproved
+EUR 1,952.97 draft.
 
-Across [36 recorded local trials](https://jkustaa.github.io/multi-agent-industrial-order-assistant/benchmarks.html), two agents working with Python had the lowest median latency in each of four cases. Overall medians were 13.25 seconds for the hybrid workflow, 18.88 seconds for one agent and 92.06 seconds for eight roles. All trials passed their case checks. Six needed recovery from the original message. These results cover a small sample on one machine.
+The hosted adapter is disabled by default. Its configuration was tested with
+a mock. No hosted model was invoked, so the results do not measure Amazon
+Bedrock latency, cost or model quality.
 
-## Scope
-
-Run one API worker on localhost with synthetic data. Local callers are trusted. Pending drafts expire after 30 minutes and disappear on restart. Check saved orders after an uncertain approval. Delivery times are estimates.
-
-The application runs locally without AWS credentials. An optional Amazon Bedrock comparison is planned after v1.0.0.
+[Run the local checks](https://github.com/jkustaa/multi-agent-industrial-order-assistant/tree/v1.1.0#amazon-bedrock-qa) · [Integration details](https://github.com/jkustaa/multi-agent-industrial-order-assistant/blob/v1.1.0/docs/aws-plan.md) · [Changes since v1.0.0](https://github.com/jkustaa/multi-agent-industrial-order-assistant/compare/v1.0.0...v1.1.0)

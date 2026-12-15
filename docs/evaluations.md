@@ -1116,3 +1116,123 @@ Streamlit interface and FastAPI backend.
   successful quotation scenario.
 - Performance remains constrained by local CPU inference.
 
+
+## Docker containerization and integration
+
+### Environment
+
+- Intel-based Mac
+- 8 GB system memory
+- Docker Engine 29.9.3
+- Docker Compose 5.7.0
+- Python 3.12.16
+- Native Ollama on macOS
+
+### Architecture
+
+FastAPI and Streamlit run in separate containers using
+a shared application image. Ollama runs natively on the
+host. SQLite and the RAG index persist through a bind mount.
+
+### Encountered issue
+
+The initial API container failed during startup because
+the non-root application user lacked read permission
+for approval.py.
+
+The failure was reproduced through an isolated Python
+import inside a temporary container.
+
+### Resolution
+
+Source file permissions were normalized during the
+Docker image build. A build-time FastAPI import check
+was added to detect similar failures earlier.
+
+The application continues to run as UID 1000.
+
+### Verified integration results
+
+| Check | Result |
+|---|---|
+| API container health | PASS |
+| Streamlit container health | PASS |
+| Container networking | PASS |
+| Native Ollama connectivity | PASS |
+| SQLite access | PASS |
+| RAG index verification | PASS |
+| Existing order persistence | PASS |
+
+### Observed startup times
+
+- API healthy after 13.3 seconds
+- UI healthy after 23.2 seconds
+
+### Observed container memory usage
+
+- API: 68.98 MiB
+- UI: 54.80 MiB
+- Combined: 123.78 MiB
+
+These measurements represent a single observation
+before a full quotation workflow. Native Ollama and
+Docker VM overhead are excluded.
+
+
+## Docker end-to-end quotation evaluation
+
+### Scenario
+
+A Finnish quotation request containing:
+
+- 10 units of PS-100
+- 2 units of EM-150
+- Delivery to Tampere
+
+### Verified results
+
+| Metric | Result |
+|---|---:|
+| Completed agent roles | 8 |
+| Retrieved policy sources | 2 |
+| Merchandise after discounts | EUR 1,517.15 |
+| Freight | EUR 39.00 |
+| VAT | EUR 396.82 |
+| Total | EUR 1,952.97 |
+| Workflow duration | 334.93 s |
+| HTTP request duration | 335.029 s |
+
+The workflow returned DRAFT_ONLY and preserved the
+previous inventory reservation.
+
+### Resource observations
+
+Two snapshots were collected during the same execution.
+
+| Metric | Sample 1 | Sample 2 |
+|---|---:|---:|
+| API memory | 71.22 MiB | 76.43 MiB |
+| UI memory | 73.74 MiB | 74.64 MiB |
+| Combined memory | 144.96 MiB | 151.07 MiB |
+| API CPU | 0.50% | 12.09% |
+| UI CPU | 1.81% | 1.23% |
+
+Native Ollama and Docker VM overhead are excluded.
+
+### Preliminary comparison
+
+A previous native execution of the same quotation
+completed in 200.13 seconds. The containerized
+execution completed in 334.93 seconds.
+
+The observed difference was approximately 67.4%.
+
+### Limitations
+
+- One execution per deployment configuration.
+- Background workloads were not controlled.
+- Model loading states may have differed.
+- Resource samples do not represent peak usage.
+- The observed difference cannot be attributed
+  exclusively to containerization.
+

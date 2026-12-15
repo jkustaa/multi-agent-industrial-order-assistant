@@ -21,7 +21,7 @@ def catalog(tmp_path, monkeypatch):
             CREATE TABLE products (id, sku, name, unit, description, is_active, category_id);
             CREATE TABLE product_aliases (product_id, alias);
             CREATE TABLE customers (id, customer_code, company_name, email, city, is_active);
-            CREATE TABLE prices (product_id, unit_price_cents, currency, is_active);
+            CREATE TABLE prices (product_id, unit_price_cents, currency, is_active, valid_from, valid_until);
             CREATE TABLE discount_rules (discount_bps, minimum_quantity, customer_id, category_id, is_active);
             INSERT INTO products VALUES
                 (1, 'PS-100', 'Pressure Sensor', 'pcs', NULL, 1, 1),
@@ -30,7 +30,7 @@ def catalog(tmp_path, monkeypatch):
             INSERT INTO product_aliases VALUES (1, 'paineanturi'), (3, 'paineanturi');
             INSERT INTO customers VALUES
                 (1, 'CUST-001', 'Arctic Manufacturing Oy', 'purchasing@example.com', 'Vaasa', 1);
-            INSERT INTO prices VALUES (1, 8990, 'EUR', 1), (2, 34900, 'EUR', 1);
+            INSERT INTO prices VALUES (1, 8990, 'EUR', 1, '2020-01-01', NULL), (2, 34900, 'EUR', 1, '2020-01-01', NULL);
             INSERT INTO discount_rules VALUES (500, 1, 1, NULL, 1), (300, 10, NULL, 1, 1);
         """)
 
@@ -145,3 +145,21 @@ def test_live_finnish_email(live_enabled):
     assert draft["audit"]["audit_status"] == "CLEAR"
     assert draft["totals"]["total_incl_vat_cents"] == 195297
     assert len(draft["delivery"]["policy_sources"]) == 2
+
+
+@pytest.mark.parametrize("start,end", [
+    ("2020-01-01", "2020-12-31"),
+    ("2999-01-01", None),
+])
+def test_price_outside_validity_period(catalog, start, end):
+    with get_connection(catalog, read_only=False) as db:
+        db.execute("UPDATE prices SET valid_from=?, valid_until=?", (start, end))
+    with pytest.raises(ValueError, match="price"):
+        domain.price([{"sku": "PS-100", "requested": 1}], None)
+
+
+def test_historical_price_does_not_block_current_quote(catalog):
+    with get_connection(catalog, read_only=False) as db:
+        db.execute("INSERT INTO prices VALUES (1, 1, 'EUR', 1, '2010-01-01', '2011-01-01')")
+    result = domain.price([{"sku": "PS-100", "requested": 1}], None)
+    assert result["lines"][0]["unit_cents"] == 8990

@@ -60,6 +60,8 @@ def products(lines):
 
 
 def price(rows, buyer, *, connection=None):
+    from datetime import date
+    today = date.today().isoformat()
     from contextlib import nullcontext
     amounts = []
     with (get_connection() if connection is None else nullcontext(connection)) as db:
@@ -68,7 +70,9 @@ def price(rows, buyer, *, connection=None):
             prices = db.execute("""
                 SELECT pr.*, p.category_id FROM prices pr JOIN products p ON p.id=pr.product_id
                 WHERE p.sku=? AND p.is_active=1
-            """, (row["sku"],)).fetchall()
+                  AND date(pr.valid_from) <= ?
+                  AND (pr.valid_until IS NULL OR date(pr.valid_until) >= ?)
+            """, (row["sku"], today, today)).fetchall()
             active = [dict(p) for p in prices if dict(p).get("is_active", 1)]
             if len(active) != 1 or active[0].get("currency", "EUR") != "EUR":
                 raise ValueError("Check price or currency")

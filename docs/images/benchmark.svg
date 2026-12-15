@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="300" viewBox="0 0 840 300" role="img"><title>Time per quotation workflow in seconds</title><rect width="840" height="300" rx="14" fill="#f3f8f7"/><g font-family="Arial,sans-serif" fill="#10383c"><text x="28" y="40" font-weight="bold" font-size="24">Time per workflow</text><text x="28" y="68" font-size="16">Each dot represents one trial. Vertical marks show medians across 12 trials.</text>
+<path d="M180.0 85v164" stroke="#ccdeda"/><text x="180.0" y="274" text-anchor="middle" font-size="15">0 s</text>
+<path d="M268.0 85v164" stroke="#ccdeda"/><text x="268.0" y="274" text-anchor="middle" font-size="15">20 s</text>
+<path d="M356.0 85v164" stroke="#ccdeda"/><text x="356.0" y="274" text-anchor="middle" font-size="15">40 s</text>
+<path d="M444.0 85v164" stroke="#ccdeda"/><text x="444.0" y="274" text-anchor="middle" font-size="15">60 s</text>
+<path d="M532.0 85v164" stroke="#ccdeda"/><text x="532.0" y="274" text-anchor="middle" font-size="15">80 s</text>
+<path d="M620.0 85v164" stroke="#ccdeda"/><text x="620.0" y="274" text-anchor="middle" font-size="15">100 s</text>
+<path d="M708.0 85v164" stroke="#ccdeda"/><text x="708.0" y="274" text-anchor="middle" font-size="15">120 s</text>
+<text x="28" y="117" font-size="17">Single agent</text><text x="808" y="117" text-anchor="end" font-weight="bold" font-size="17">18.88 s</text>
+<circle cx="233.73" cy="98.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="241.22" cy="107.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="246.11" cy="116.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="247.19" cy="125.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="257.24" cy="98.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="260.86" cy="107.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="265.30" cy="116.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="266.94" cy="125.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="267.29" cy="98.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="267.80" cy="107.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="281.05" cy="116.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="288.92" cy="125.5" r="4" fill="#008c77" opacity=".8"/>
+<path d="M263.0808 91v42" stroke="#10383c" stroke-width="3"/>
+<text x="28" y="172" font-size="17">Hybrid</text><text x="808" y="172" text-anchor="end" font-weight="bold" font-size="17">13.25 s</text>
+<circle cx="227.61" cy="153.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="229.90" cy="162.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="230.53" cy="171.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="233.21" cy="180.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="233.78" cy="153.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="236.79" cy="162.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="239.79" cy="171.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="245.80" cy="180.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="246.38" cy="153.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="252.15" cy="162.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="257.44" cy="171.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="271.19" cy="180.5" r="4" fill="#008c77" opacity=".8"/>
+<path d="M238.2912 146v42" stroke="#10383c" stroke-width="3"/>
+<text x="28" y="227" font-size="17">Eight roles</text><text x="808" y="227" text-anchor="end" font-weight="bold" font-size="17">92.06 s</text>
+<circle cx="519.89" cy="208.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="525.59" cy="217.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="531.64" cy="226.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="539.76" cy="235.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="565.23" cy="208.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="582.76" cy="217.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="587.40" cy="226.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="593.19" cy="235.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="601.48" cy="208.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="612.98" cy="217.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="630.16" cy="226.5" r="4" fill="#008c77" opacity=".8"/>
+<circle cx="696.66" cy="235.5" r="4" fill="#008c77" opacity=".8"/>
+<path d="M585.0772000000001 201v42" stroke="#10383c" stroke-width="3"/>
+</g></svg>

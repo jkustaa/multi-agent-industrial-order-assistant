@@ -7,6 +7,18 @@ Finnish supplier. Enter a Finnish or English request, review the extracted items
 watch agent and tool events, then explicitly confirm or reject the draft.
 The demo uses Python 3.12, Strands Agents, Ollama, SQLite, FastAPI and Streamlit.
 
+## Mistä tässä on kyse?
+
+Mietin, kuinka pitkälle tekoäly pääsisi ihan tavallisen tarjouspyynnön kanssa.
+Jos asiakas pyytää sähköpostilla kymmenen paineanturia Tampereelle, mistä
+sovellus tietää, mitä anturia hän tarkoittaa? Entä jos varastossa on vain viisi?
+
+Rakensin tätä varten kuvitteelliselle teollisuustarvikkeiden myyjälle oman
+tilaussovelluksen. Se pyörii MacBookillani paikallisesti. Kokeilin samalla,
+mitkä hommat kannattaa antaa tekoälyagenteille ja missä riittää muutama rivi Pythonia.
+
+[Katso tarjousluonnos](#sovellus-kuvina) · [Mitä mittauksissa selvisi?](#mittaustulokset)
+
 ## Try a quote
 
 Use `purchasing@example.com` with the seeded catalog.
@@ -18,6 +30,10 @@ after discount, EUR 39 freight and EUR 396.82 VAT, totaling **EUR 1,952.97**.
 Open **Agent activity** to inspect tool calls. Download the draft PDF or
 reject the draft. Approving a customer order reserves real units in the local
 demo database. **Orders** lists committed orders and confirmation PDFs.
+
+> **Mistä tuo 1 952,97 € tulee?** Alennusten jälkeen tuotteet maksavat
+> 1 517,15 €. Rahti Vaasasta Tampereelle on 39 € ja arvonlisävero 396,82 €.
+> Python laskee summat sentteinä. Voit siis tarkistaa laskun itsekin.
 
 ## Setup on macOS or Linux
 
@@ -79,6 +95,27 @@ QA checks consistency. A single API worker handles one quotation at a time.
 [Activity](docs/activity.md) describes the NDJSON stream.
 [Decisions](docs/decisions.md) explains transaction boundaries.
 
+<details>
+<summary><strong>Suomeksi · Kuka tekee mitä ja missä kohtaa ihminen päättää?</strong></summary>
+
+Yksi agentti ohjaa viestin dokumenttiagentille, joka poimii siitä tuotteet,
+määrät ja toimituspaikan. Sen jälkeen Python määrää, missä järjestyksessä
+muut agentit pääsevät töihin. Jokaisella on käytössään oma rajattu työkalunsa.
+
+Jos viestissä lukee vain ”paineanturi”, tuoteluettelosta voi löytyä monta
+sopivaa vaihtoehtoa. Silloin käyttäjä näkee, että tuotetta pitää tarkentaa.
+Tuotekoodilla `PS-100` päästään suoraan oikeaan tuotteeseen.
+
+Toimitusehtoja varten sovellus hakee yrityksen ohjeista asiaan liittyvät
+kohdat. Tätä kutsutaan RAGiksi. Käyttäjä näkee myös tekstin, josta tieto löytyi.
+
+Tarjouksen teko ei vielä varaa tavaraa. Kun asiakas on hyväksynyt tarjouksen,
+käyttäjä vahvistaa tilauksen. Sovellus tarkistaa saatavuuden uudelleen ja
+tallentaa tilauksen sekä varauksen samalla kertaa. Jos jompikumpi vaihe
+epäonnistuu, molemmat muutokset perutaan.
+
+</details>
+
 ## Verification
 
 ```sh
@@ -100,8 +137,50 @@ Text-based PDF, EML and TXT uploads are supported within [document limits](docs/
 Generated documents use [stored amounts and current labels](docs/exports.md).
 Model responses may vary. CPU inference can take several minutes.
 
-Future work includes controlled architecture comparisons, authentication,
+## Local benchmark
+
+The hybrid workflow had the lowest median latency in all four cases.
+All 36 trials passed application checks, including six that used source-based recovery.
+
+![Local workflow latency](docs/images/benchmark.svg)
+
+[Results, limitations and trial data](docs/benchmark-results.md)
+
+### Mittaustulokset
+
+**Tarvitaanko tähän oikeasti kahdeksan agenttia?** Kokeilin samaa työtä
+kolmella eri tavalla. Ajoin jokaisella versiolla neljä tapausta kolme kertaa.
+Mukana oli tavallinen tarjouspyyntö suomeksi ja englanniksi, epäselvä tuote
+sekä tilanne, jossa tavara olisi loppunut kesken.
+
+| Toteutus | Käsittelyajan mediaani | Hyväksytyt ajot |
+| --- | ---: | ---: |
+| Yksi agentti | 18,88 s | 12/12 |
+| Kaksi agenttia ja Python | 13,25 s | 12/12 |
+| Kahdeksan agenttiroolia | 92,06 s | 12/12 |
+
+Näissä kokeissa nopein oli yhdistelmä, jossa yksi agentti tulkitsi viestin
+ja toinen tarkisti luonnoksen. Python hoiti välissä muun muassa tuotehaun,
+varastosaldon tarkistuksen ja laskennan.
+
+Yksi yllätys löytyi itse testistä. Asiakas kirjoitti ”Tampereelle”, ja
+sovellus ymmärsi kaupungin oikein. Ensimmäinen vertailuohjelmani kelpuutti
+vain muodon ”Tampere”. Korjasin tarkistuksen ennen varsinaista mittausta.
+
+Kaikki 36 ajoa läpäisivät tarkistukset. Kuudessa ajossa Python joutui
+poimimaan epäselvän tuoterivin uudelleen alkuperäisestä viestistä. Oikean
+tuotteen valinta jäi silloin ihmiselle. Neljä esimerkkiä on pieni otos,
+joten seuraavaksi kokeilisin tätä pidemmillä ja vapaamuotoisemmilla viesteillä.
+
+## Roadmap
+
+Future work includes broader evaluation, authentication,
 durable review history and an optional AWS deployment.
+
+## Sovellus kuvina
+
+Ensimmäisessä kuvassa näkyy tarjous asiakkaalle. Toisesta näkee, mitkä
+agentit osallistuivat sen käsittelyyn.
 
 ![Quotation breakdown](docs/images/quote.png)
 

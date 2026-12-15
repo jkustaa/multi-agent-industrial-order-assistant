@@ -120,8 +120,19 @@ def execute_specialist(role, action, trace):
     return captured[0]
 
 
-def run(message, email="", *, structured_intake=None, delivery_context=None):
+def run(
+    message,
+    email="",
+    *,
+    structured_intake=None,
+    delivery_context=None,
+    dispatch=None,
+    stock_lookup=None,
+    require_qa_advisory=True,
+):
     start = perf_counter()
+    dispatch = dispatch or specialist
+    stock_lookup = stock_lookup or retrieve_inventory
     trace = []
     out = dict(
         status="REVIEW_REQUIRED", trace=trace, inventory=[], pricing=None, issues=[], approved=False
@@ -139,15 +150,15 @@ def run(message, email="", *, structured_intake=None, delivery_context=None):
             }:
                 raise RuntimeError("Unexpected routing")
             d.verify_document(intake["response"], lines, city)
-        out["products"] = specialist("product", lambda: d.products(lines), trace)
-        out["customer"] = specialist("customer", lambda: d.customer(email), trace)
+        out["products"] = dispatch("product", lambda: d.products(lines), trace)
+        out["customer"] = dispatch("customer", lambda: d.customer(email), trace)
         items = out["products"]
         if all(i["status"] == "UNIQUE" for i in items):
             codes = [i["candidates"][0]["sku"] for i in items]
             if len(set(codes)) != len(codes):
                 raise ValueError("Multiple references resolve to the same SKU")
             for sku, item in zip(codes, items, strict=True):
-                lookup = observe("inventory", retrieve_inventory, sku)
+                lookup = observe("inventory", stock_lookup, sku)
                 stock = lookup["inventory"]
                 if stock["status"] != "FOUND" or stock["product_id"] != sku:
                     raise ValueError("Inventory mismatch")
@@ -162,7 +173,7 @@ def run(message, email="", *, structured_intake=None, delivery_context=None):
                         execution=lookup["execution"],
                     )
                 )
-            out["pricing"] = specialist(
+            out["pricing"] = dispatch(
                 "pricing", lambda: d.price(out["inventory"], out["customer"]), trace
             )
 
@@ -172,7 +183,7 @@ def run(message, email="", *, structured_intake=None, delivery_context=None):
                 result["policy_sources"] = delivery_context(city)
             return result
 
-        out["delivery"] = specialist("delivery", delivery_data, trace)
+        out["delivery"] = dispatch("delivery", delivery_data, trace)
         out["totals"] = totals(out["pricing"], out["delivery"])
 
         def audit_result():
@@ -190,7 +201,7 @@ def run(message, email="", *, structured_intake=None, delivery_context=None):
                 "issues": issues,
             }
 
-        audit = specialist(
+        audit = dispatch(
             "quality_assurance",
             audit_result,
             trace,
@@ -198,7 +209,7 @@ def run(message, email="", *, structured_intake=None, delivery_context=None):
 
         out["audit"] = audit
         out["issues"] = list(audit["issues"])
-        if trace[-1]["advisory"].strip().upper().rstrip(".") != "CHECKED":
+        if require_qa_advisory and trace[-1]["advisory"].strip().upper().rstrip(".") != "CHECKED":
             out["issues"].append("Review QA advisory")
         if not out["issues"]:
             out["status"] = "DRAFT_ONLY"

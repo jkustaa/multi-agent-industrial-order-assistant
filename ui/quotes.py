@@ -132,15 +132,58 @@ if "draft" not in state:
     st.title("New quote")
     mode = st.radio(
         "Request source",
-        ["Paste text", "Upload file"],
+        ["Paste text", "Choose products", "Upload file"],
         horizontal=True,
         label_visibility="collapsed",
     )
+    if mode == "Choose products":
+        from order_assistant.database.seed_data import CATEGORIES, PRODUCTS
+
+        st.caption("Browse the demo catalog. Prices and stock are checked when you create a draft.")
+        categories = dict(CATEGORIES)
+        category = st.selectbox("Product category", [*categories.values(), "All"])
+        query = st.text_input(
+            "Search in English or Finnish", placeholder="e.g. pressure or paineanturi"
+        )
+        products = {p[0]: p for p in PRODUCTS}
+        matches = [
+            sku
+            for sku, item in products.items()
+            if (category == "All" or categories[item[1]] == category)
+            and query.strip().casefold() in " ".join((sku, item[2], *item[6:])).casefold()
+        ]
+        for sku in matches:
+            label, add = st.columns([4, 1])
+            label.write(products[sku][2])
+            label.caption(sku)
+            if add.button(
+                "Add",
+                key="add_" + sku,
+                disabled=sku in state.get("cart", []) or len(state.get("cart", [])) >= 5,
+            ):
+                state.setdefault("cart", []).append(sku)
+                st.rerun()
+        if not matches:
+            st.info("No matches. Try a broader search.")
+        st.subheader("Selected products")
+        items = []
+        for sku in state.get("cart", []):
+            qty, remove = st.columns([4, 1])
+            n = qty.number_input(products[sku][2], min_value=1, max_value=999999, key="qty_" + sku)
+            if remove.button("Remove", key="remove_" + sku):
+                state.cart.remove(sku)
+                st.rerun()
+            items.append(f"{n} kpl {sku}")
+        city = st.selectbox("Delivery city", ["Tampere", "Vaasa", "Turku"])
+        dest = {"Tampere": "Tampereelle", "Vaasa": "Vaasaan", "Turku": "Turkuun"}[city]
+        message = "Hei! Pyydän tarjouksen " + " ja ".join(items) + " " + dest + "." if items else ""
+        st.info(message or "Choose up to five products above.")
+        st.caption("Confirm the street address and postal code after reviewing the draft.")
     with st.form("quote"):
         email = st.text_input("Customer email", value=state.email)
         if mode == "Paste text":
             message = st.text_area("Request", value=state.message, height=152, max_chars=800)
-        else:
+        elif mode == "Upload file":
             upload = st.file_uploader(
                 "Customer request", type=["pdf", "eml", "txt"], max_upload_size=5
             )
@@ -264,7 +307,9 @@ with st.expander("Request and sources"):
     st.download_button(
         "Download JSON",
         json.dumps(
-            {k: v for k, v in draft.items() if k != "decision_id"}, ensure_ascii=False, indent=2
+            {k: v for k, v in draft.items() if k != "decision_id"},
+            ensure_ascii=False,
+            indent=2,
         ),
         "quote.json",
         "application/json",
@@ -287,6 +332,7 @@ if state.get("receipt"):
         st.info("Draft rejected.")
     if st.button("New quote"):
         state.pop("receipt")
+        state.pop("cart", None)
         del state.draft
         state.message = ""
         st.rerun()
@@ -323,7 +369,12 @@ if key and draft["status"] == "DRAFT_ONLY":
                     st.error("Confirm customer acceptance first.")
                 else:
                     state.receipt = decide(
-                        dict(action="approve", confirmed=True, street=street, postal=postal)
+                        dict(
+                            action="approve",
+                            confirmed=True,
+                            street=street,
+                            postal=postal,
+                        )
                     )
                     st.rerun()
 left, right = st.columns(2)

@@ -23,6 +23,17 @@ demo database. **Orders** lists committed orders and confirmation PDFs.
 > 1 517,15 €. Rahti Vaasasta Tampereelle on 39 € ja arvonlisävero 396,82 €.
 > Python laskee summat sentteinä. Voit siis tarkistaa laskun itsekin.
 
+## Sovellus kuvina
+
+<img src="docs/images/quote.png" alt="Quote draft with two products, shipping and VAT" width="620">
+
+<details>
+<summary>Katso, mitä kukin agentti teki · Agent activity</summary>
+
+![Agent activity](docs/images/activity.png)
+
+</details>
+
 ## Setup on macOS or Linux
 
 Install Git, uv and native Ollama. Run the following in a fresh checkout with
@@ -46,11 +57,14 @@ Intel macOS may require Rust and OpenSSL development files for cryptography.
 Start each process in a separate terminal at the project root.
 
 ```sh
-PYTHONPATH=src uv run python -m uvicorn order_assistant.api:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
+PYTHONPATH=src uv run python -m uvicorn order_assistant.api:app \
+    --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
 ```
 
 ```sh
-PYTHONPATH=src uv run streamlit run ui/quotes.py --server.address 127.0.0.1 --server.port 8501 --browser.gatherUsageStats false --theme.base light
+PYTHONPATH=src uv run streamlit run ui/quotes.py \
+    --server.address 127.0.0.1 --server.port 8501 \
+    --browser.gatherUsageStats false --theme.base light
 ```
 
 Open [the workspace](http://127.0.0.1:8501) or [API documentation](http://127.0.0.1:8000/docs).
@@ -137,14 +151,5 @@ All 36 trials passed application checks, including six that used source-based re
 
 Future work includes broader evaluation, authentication,
 durable review history and an optional AWS deployment.
-
-## Sovellus kuvina
-
-Ensimmäisessä kuvassa näkyy tarjous asiakkaalle. Toisesta näkee, mitkä
-agentit osallistuivat sen käsittelyyn.
-
-![Quotation breakdown](docs/images/quote.png)
-
-![Agent activity](docs/images/activity.png)
 
 <!-- demo-images -->

@@ -54,7 +54,7 @@ Two observed runs of the two-line Tampere example took 200.1 s and 334.9 s.
 Both displayed EUR 1,952.97. Conditions differed, so these observations
 cannot isolate Docker overhead. In the latter run pricing took 21.55 s
 while the logged calculation tool took about 0.02 s. The remaining time
-includes work outside the tool. A controlled comparison is pending.
+includes work outside the tool. See the [three-strategy comparison](benchmark-results.md).
 
 During the local CI rehearsal on macOS, 82 tests passed and the live evaluation
 was skipped. Ruff reported 71 formatted files. Compose configuration and image

@@ -100,7 +100,18 @@ Text-based PDF, EML and TXT uploads are supported within [document limits](docs/
 Generated documents use [stored amounts and current labels](docs/exports.md).
 Model responses may vary. CPU inference can take several minutes.
 
-Future work includes controlled architecture comparisons, authentication,
+## Local benchmark
+
+The hybrid workflow had the lowest median latency in all four cases.
+All 36 trials passed application checks, including six that used source-based recovery.
+
+![Local workflow latency](docs/images/benchmark.svg)
+
+[Results, limitations and trial data](docs/benchmark-results.md)
+
+## Roadmap
+
+Future work includes broader evaluation, authentication,
 durable review history and an optional AWS deployment.
 
 ![Quotation breakdown](docs/images/quote.png)

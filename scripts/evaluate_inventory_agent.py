@@ -1,12 +1,10 @@
 """Evaluate SQLite-backed Strands inventory tool calls."""
 
 import time
-
 from unittest.mock import patch
 
 from order_assistant.agents.inventory import create_inventory_agent
 from order_assistant.tools import inventory_tools
-
 
 TEST_CASES = [
     {
@@ -111,13 +109,9 @@ def main() -> None:
         print("\n--- Agent response ---")
         print(str(result))
 
-        metrics = result.metrics.tool_metrics.get(
-            "get_product_stock"
-        )
+        metrics = result.metrics.tool_metrics.get("get_product_stock")
 
-        successful_calls = (
-            metrics.success_count if metrics else 0
-        )
+        successful_calls = metrics.success_count if metrics else 0
 
         verified = (
             len(calls) == 1

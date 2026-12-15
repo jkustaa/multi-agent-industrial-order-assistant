@@ -1,20 +1,16 @@
 """Coordinate specialized industrial order processing agents."""
 
-from os import getenv
-
-ORDER_OLLAMA_URL = getenv("ORDER_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
-
 import time
 
 from strands import Agent
 from strands.models.ollama import OllamaModel
 
 from order_assistant.hooks.routing import SingleDelegation
+from order_assistant.settings import ORDER_OLLAMA_URL
 from order_assistant.tools.agent_tools import (
     ask_inventory_agent,
     create_order_intake_tool,
 )
-
 
 OLLAMA_HOST = ORDER_OLLAMA_URL
 MODEL_ID = "qwen2.5:3b"
@@ -130,9 +126,7 @@ def process_request(customer_message: str) -> dict:
     for name in specialist_names:
         metrics = result.metrics.tool_metrics.get(name)
 
-        delegations[name] = (
-            metrics.success_count if metrics else 0
-        )
+        delegations[name] = metrics.success_count if metrics else 0
 
     return {
         "response": str(result).strip(),
@@ -146,8 +140,7 @@ def main() -> None:
     """Demonstrate routing to the order intake specialist."""
 
     customer_message = (
-        "Hei! Haluaisimme tarjouksen 15 paineanturista "
-        "ja 3 sähkömoottorista. Toimitus Vaasaan."
+        "Hei! Haluaisimme tarjouksen 15 paineanturista ja 3 sähkömoottorista. Toimitus Vaasaan."
     )
 
     print("=" * 65)

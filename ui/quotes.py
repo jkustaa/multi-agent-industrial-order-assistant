@@ -1,17 +1,19 @@
 """Local quotation workspace for the Westbay demo."""
-from os import getenv
 
-ORDER_API_URL = getenv("ORDER_API_URL", "http://127.0.0.1:8000").rstrip("/")
-
-from html import escape
 import json
+from html import escape
 
 import httpx
-from order_assistant.exports import quote_data, render_pdf
 import streamlit as st
 
-st.set_page_config(page_title="Westbay · Quotes", layout="centered", initial_sidebar_state="collapsed")
-st.markdown("""
+from order_assistant.exports import quote_data, render_pdf
+from order_assistant.settings import ORDER_API_URL
+
+st.set_page_config(
+    page_title="Westbay · Quotes", layout="centered", initial_sidebar_state="collapsed"
+)
+st.markdown(
+    """
 <style>
 header[data-testid="stHeader"] {display:none}
 .stApp {background:#f4f6f7;color:#152f38}
@@ -31,7 +33,9 @@ button[kind="primaryFormSubmit"] {background:#066d5c;border:none;min-height:46px
 .row strong {white-space:nowrap}
 </style>
 <div class="brand"><div class="mark"></div>Westbay Industrial Supplies</div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 state = st.session_state
 state.setdefault("email", "purchasing@example.com")
@@ -43,8 +47,11 @@ def money(cents):
 
 
 def row(title, value, note=""):
-    st.markdown(f'<div class="row"><div><b>{escape(title)}</b><br><small>{escape(note)}</small></div>'
-                f'<strong>{escape(value)}</strong></div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="row"><div><b>{escape(title)}</b><br><small>{escape(note)}</small></div>'
+        f"<strong>{escape(value)}</strong></div>",
+        unsafe_allow_html=True,
+    )
 
 
 TASKS = {
@@ -62,7 +69,7 @@ TASKS = {
 def description(item):
     key = item["event"]
     label = TASKS.get(key, key)
-    return f'{label} · {item["status"]} · {item["seconds"]:.1f} s'
+    return f"{label} · {item['status']} · {item['seconds']:.1f} s"
 
 
 def render_log(slot, events):
@@ -70,16 +77,19 @@ def render_log(slot, events):
     rows = ["Agent | Task | Latest event", "---|---|---"]
     for key, task in TASKS.items():
         name = key.replace("_", " ").title()
-        rows.append(f'{name} | {task} | {latest.get(key, "—")}')
+        rows.append(f"{name} | {task} | {latest.get(key, '—')}")
     rows.append("\n**Event log · time from start**\n")
     for item in events:
         label = item["event"]
         name = label.replace("_", " ").title() if label in TASKS else f"`{label}`"
-        rows.append(f'{item["seconds"]:.2f} s · {name} · {item["status"]}  ')
+        rows.append(f"{item['seconds']:.2f} s · {name} · {item['status']}  ")
     slot.markdown("\n".join(rows))
 
 
-if st.radio("Workspace", ["Quote", "Orders"], horizontal=True, label_visibility="collapsed") == "Orders":
+if (
+    st.radio("Workspace", ["Quote", "Orders"], horizontal=True, label_visibility="collapsed")
+    == "Orders"
+):
     st.title("Orders")
     st.caption("Latest 50 confirmed orders · UTC")
     try:
@@ -95,29 +105,45 @@ if st.radio("Workspace", ["Quote", "Orders"], horizontal=True, label_visibility=
     for order in orders:
         number = order["order_number"]
         total = money(order["totals"]["total_incl_vat_cents"])
-        with st.expander(f'{order["approved_at"][:10]} · {order["company_name"]} · {total} · {number[-6:]}'):
+        with st.expander(
+            f"{order['approved_at'][:10]} · {order['company_name']} · {total} · {number[-6:]}"
+        ):
             st.text(number)
-            st.text(f'{order["street_address"]}, {order["postal_code"]} {order["city"]}')
+            st.text(f"{order['street_address']}, {order['postal_code']} {order['city']}")
             for line in order["lines"]:
-                row(line["name"], money(line["net_cents"]), f'{line["sku"]} · {line["quantity"]} pcs')
+                row(
+                    line["name"],
+                    money(line["net_cents"]),
+                    f"{line['sku']} · {line['quantity']} pcs",
+                )
             row("Shipping", money(order["delivery_cost_cents"]))
             row("VAT", money(order["totals"]["vat_cents"]))
             row("Total incl. VAT", total)
-            st.download_button("Download confirmation PDF", render_pdf(order), number+".pdf",
-                               "application/pdf", key=number)
+            st.download_button(
+                "Download confirmation PDF",
+                render_pdf(order),
+                number + ".pdf",
+                "application/pdf",
+                key=number,
+            )
     st.stop()
 
 if "draft" not in state:
     st.title("New quote")
-    mode = st.radio("Request source", ["Paste text", "Upload file"], horizontal=True,
-                    label_visibility="collapsed")
+    mode = st.radio(
+        "Request source",
+        ["Paste text", "Upload file"],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
     with st.form("quote"):
         email = st.text_input("Customer email", value=state.email)
         if mode == "Paste text":
             message = st.text_area("Request", value=state.message, height=152, max_chars=800)
         else:
-            upload = st.file_uploader("Customer request", type=["pdf", "eml", "txt"],
-                                      max_upload_size=5)
+            upload = st.file_uploader(
+                "Customer request", type=["pdf", "eml", "txt"], max_upload_size=5
+            )
             st.caption("One file up to 5 MB. Use a text-based PDF, email or plain text.")
         submit = st.form_submit_button("Create draft", type="primary", use_container_width=True)
     if submit:
@@ -127,6 +153,7 @@ if "draft" not in state:
                 st.error("Choose a request file.")
                 st.stop()
             from order_assistant.uploads import extract_upload
+
             try:
                 message, source = extract_upload(upload.name, upload.getvalue(), email)
             except ValueError as exc:
@@ -144,8 +171,11 @@ if "draft" not in state:
                 progress.info("Starting the quote…")
                 result = {}
                 with httpx.Client(timeout=600, trust_env=False) as client:
-                    with client.stream("POST", ORDER_API_URL + "/v1/quotations/stream",
-                                       json={"message": state.message, "email": state.email}) as response:
+                    with client.stream(
+                        "POST",
+                        ORDER_API_URL + "/v1/quotations/stream",
+                        json={"message": state.message, "email": state.email},
+                    ) as response:
                         if response.is_success:
                             for line in response.iter_lines():
                                 item = json.loads(line)
@@ -165,14 +195,22 @@ if "draft" not in state:
                     state.draft = result["draft"]
                     st.rerun()
                 else:
-                    st.error({404: "Restart FastAPI to enable activity streaming.",
-                              409: "Another quote is running. Try again shortly.",
-                              422: "Check the customer email and request."}
-                             .get(result.get("error"), "Could not verify the draft. Check the request and service."))
+                    st.error(
+                        {
+                            404: "Restart FastAPI to enable activity streaming.",
+                            409: "Another quote is running. Try again shortly.",
+                            422: "Check the customer email and request.",
+                        }.get(
+                            result.get("error"),
+                            "Could not verify the draft. Check the request and service.",
+                        )
+                    )
             except httpx.TimeoutException:
                 st.error("The request timed out. The local service may still be working.")
             except httpx.HTTPError:
-                st.error("Cannot reach the quote service. Check that FastAPI is running on port 8000.")
+                st.error(
+                    "Cannot reach the quote service. Check that FastAPI is running on port 8000."
+                )
     st.stop()
 
 draft = state.draft
@@ -186,22 +224,31 @@ if draft["status"] == "REVIEW_REQUIRED":
         st.text(issue)
     for product in draft["products"]:
         if product["status"] != "UNIQUE":
-            st.text(product["query"] + " · " + (", ".join(c["sku"] for c in product["candidates"]) or "No match"))
+            st.text(
+                product["query"]
+                + " · "
+                + (", ".join(c["sku"] for c in product["candidates"]) or "No match")
+            )
 elif total:
-    st.markdown(f'<div class="summary">Total incl. VAT<div class="amount">{money(total["total_incl_vat_cents"])}</div>'
-                f'{escape(delivery["city"])} · Estimated delivery in {delivery["indicative_business_days"]} business days</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="summary">Total incl. VAT<div class="amount">{money(total["total_incl_vat_cents"])}</div>'
+        f"{escape(delivery['city'])} · Estimated delivery in {delivery['indicative_business_days']} business days</div>",
+        unsafe_allow_html=True,
+    )
 
 stock = {item["sku"]: item for item in draft["inventory"]}
 names = {c["sku"]: c["name"] for p in draft["products"] for c in p["candidates"]}
 for item in (draft.get("pricing") or {}).get("lines", []):
     sku = item["sku"]
     info = stock[sku]
-    row(names.get(sku, sku), money(item["net_cents"]),
-        f'{sku} · {info["requested"]} × {money(item["unit_cents"])} · {item["discount_bps"]/100:g}% off · {info["available"]} available at quote time')
+    row(
+        names.get(sku, sku),
+        money(item["net_cents"]),
+        f"{sku} · {info['requested']} × {money(item['unit_cents'])} · {item['discount_bps'] / 100:g}% off · {info['available']} available at quote time",
+    )
 if total:
     row("Shipping", money(total["freight_net_cents"]))
-    row(f'VAT ({total["vat_bps"]/100:g}%)', money(total["vat_cents"]))
+    row(f"VAT ({total['vat_bps'] / 100:g}%)", money(total["vat_cents"]))
 with st.expander("Agent activity"):
     render_log(st.empty(), state.get("events", []))
 with st.expander("Request and sources"):
@@ -213,12 +260,22 @@ with st.expander("Request and sources"):
     for source in delivery.get("policy_sources", []):
         st.text(source["source"])
         st.caption(source["excerpt"])
-    st.caption(f'Processing time · {draft["seconds"]:.1f} s')
-    st.download_button("Download JSON", json.dumps({k:v for k,v in draft.items() if k != "decision_id"}, ensure_ascii=False, indent=2),
-                       "quote.json", "application/json")
+    st.caption(f"Processing time · {draft['seconds']:.1f} s")
+    st.download_button(
+        "Download JSON",
+        json.dumps(
+            {k: v for k, v in draft.items() if k != "decision_id"}, ensure_ascii=False, indent=2
+        ),
+        "quote.json",
+        "application/json",
+    )
 if draft["status"] == "DRAFT_ONLY" and not state.get("receipt"):
-    st.download_button("Download quotation PDF", render_pdf(quote_data(draft, state.email)),
-                       "quotation.pdf", "application/pdf")
+    st.download_button(
+        "Download quotation PDF",
+        render_pdf(quote_data(draft, state.email)),
+        "quotation.pdf",
+        "application/pdf",
+    )
 key = draft.get("decision_id")
 if not key:
     st.warning("Restart FastAPI and create a fresh draft to enable decisions.")
@@ -244,8 +301,11 @@ def decide(payload):
         st.error("Decision unconfirmed. Check saved orders before submitting again.")
         st.stop()
     if response.status_code != 200:
-        st.error("Check the street and five-digit postal code." if response.status_code == 422
-                 else response.json().get("detail", "Decision failed."))
+        st.error(
+            "Check the street and five-digit postal code."
+            if response.status_code == 422
+            else response.json().get("detail", "Decision failed.")
+        )
         st.stop()
     return response.json()
 
@@ -262,7 +322,9 @@ if key and draft["status"] == "DRAFT_ONLY":
                 if not confirmed:
                     st.error("Confirm customer acceptance first.")
                 else:
-                    state.receipt = decide(dict(action="approve", confirmed=True, street=street, postal=postal))
+                    state.receipt = decide(
+                        dict(action="approve", confirmed=True, street=street, postal=postal)
+                    )
                     st.rerun()
 left, right = st.columns(2)
 if left.button("Edit request"):

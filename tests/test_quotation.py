@@ -2,13 +2,13 @@ from pathlib import Path
 
 import pytest
 
+from order_assistant.agents.document import Document, verify
 from order_assistant.database.connection import get_connection
 from order_assistant.database.repositories import products
 from order_assistant.documents import process
-from order_assistant.workflows import structured_quote as workflow
-from order_assistant.agents.document import Document, verify
 from order_assistant.domain import quotation as domain
 from order_assistant.workflows import quotation as specialists
+from order_assistant.workflows import structured_quote as workflow
 
 EMAIL = "purchasing@example.com"
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "phase12" / "request.eml"
@@ -47,14 +47,26 @@ def catalog(tmp_path, monkeypatch):
 def workflow_without_model(catalog, monkeypatch):
     def invoke_tool(role, action, trace):
         result = action()
-        trace.append({"agent": role, "advisory": "REVIEW" if role == "quality_assurance"
-                      and result["issues"] else "CHECKED"})
+        trace.append(
+            {
+                "agent": role,
+                "advisory": "REVIEW"
+                if role == "quality_assurance" and result["issues"]
+                else "CHECKED",
+            }
+        )
         return result
 
     def inventory(sku):
-        return {"inventory": {"status": "FOUND", "product_id": sku,
-                              "available_stock": {"PS-100": 48, "EM-150": 8}[sku],
-                              "source": "test_snapshot"}, "execution": {}}
+        return {
+            "inventory": {
+                "status": "FOUND",
+                "product_id": sku,
+                "available_stock": {"PS-100": 48, "EM-150": 8}[sku],
+                "source": "test_snapshot",
+            },
+            "execution": {},
+        }
 
     monkeypatch.setattr(specialists, "specialist", invoke_tool)
     monkeypatch.setattr(specialists, "retrieve_inventory", inventory)
@@ -64,8 +76,11 @@ def workflow_without_model(catalog, monkeypatch):
         text += " for delivery to Tampere."
 
         def intake(message):
-            document = Document(kind="QUOTATION", city="Tampere",
-                                items=[{"product": sku, "quantity": n} for sku, n in lines])
+            document = Document(
+                kind="QUOTATION",
+                city="Tampere",
+                items=[{"product": sku, "quantity": n} for sku, n in lines],
+            )
             verified, city = verify(message, document)
             return verified, city, {"document": document.model_dump()}
 
@@ -89,10 +104,13 @@ def test_quote_uses_database_price_and_rounds_vat(workflow_without_model, catalo
     assert catalog.read_bytes() == before
 
 
-@pytest.mark.parametrize(("product", "status"), [
-    ("NO-999", "NOT_FOUND"),
-    ("paineanturi", "AMBIGUOUS"),
-])
+@pytest.mark.parametrize(
+    ("product", "status"),
+    [
+        ("NO-999", "NOT_FOUND"),
+        ("paineanturi", "AMBIGUOUS"),
+    ],
+)
 def test_unresolved_product_skips_inventory_and_pricing(workflow_without_model, product, status):
     quote = workflow_without_model([(product, 1)])
     assert quote["products"][0]["status"] == status
@@ -148,10 +166,13 @@ def test_live_finnish_email(live_enabled):
     assert len(draft["delivery"]["policy_sources"]) == 2
 
 
-@pytest.mark.parametrize("start,end", [
-    ("2020-01-01", "2020-12-31"),
-    ("2999-01-01", None),
-])
+@pytest.mark.parametrize(
+    "start,end",
+    [
+        ("2020-01-01", "2020-12-31"),
+        ("2999-01-01", None),
+    ],
+)
 def test_price_outside_validity_period(catalog, start, end):
     with get_connection(catalog, read_only=False) as db:
         db.execute("UPDATE prices SET valid_from=?, valid_until=?", (start, end))

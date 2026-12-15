@@ -1,11 +1,11 @@
 """Read-only inventory tools backed by SQLite."""
 
-from order_assistant.observability.activity import observe
 from strands import tool
 
 from order_assistant.database.repositories.inventory import (
     InventoryRepository,
 )
+from order_assistant.observability.activity import observe
 
 
 def lookup_stock(product_id: str) -> dict:
@@ -49,10 +49,7 @@ def get_product_stock(product_id: str) -> dict:
         or a NOT_FOUND status.
     """
 
-    print(
-        f"\n[TOOL CALL] get_product_stock("
-        f"product_id={product_id!r})"
-    )
+    print(f"\n[TOOL CALL] get_product_stock(product_id={product_id!r})")
 
     result = observe("get_product_stock", lookup_stock, product_id)
 

@@ -1,16 +1,12 @@
 """Inventory agent using a local language model and a read-only tool."""
 
-from os import getenv
-
-ORDER_OLLAMA_URL = getenv("ORDER_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
-
 import time
 
 from strands import Agent
 from strands.models.ollama import OllamaModel
 
+from order_assistant.settings import ORDER_OLLAMA_URL
 from order_assistant.tools.inventory_tools import get_product_stock
-
 
 OLLAMA_HOST = ORDER_OLLAMA_URL
 MODEL_ID = "qwen2.5:3b"
@@ -65,10 +61,7 @@ def main() -> None:
 
     agent = create_inventory_agent()
 
-    customer_message = (
-        "How many units of product PS-100 "
-        "are currently available in stock?"
-    )
+    customer_message = "How many units of product PS-100 are currently available in stock?"
 
     print("=== INVENTORY AGENT ===")
     print(f"Model: {MODEL_ID}")
@@ -90,9 +83,7 @@ def main() -> None:
     print(f"Elapsed time: {elapsed_time:.2f} seconds")
     print(f"Stop reason: {result.stop_reason}")
 
-    tool_metrics = result.metrics.tool_metrics.get(
-        "get_product_stock"
-    )
+    tool_metrics = result.metrics.tool_metrics.get("get_product_stock")
 
     if tool_metrics is None:
         print("Tool execution: NOT DETECTED")

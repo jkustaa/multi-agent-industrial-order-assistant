@@ -30,8 +30,7 @@ def ask_inventory_agent(product_id: str) -> str:
         raise ValueError("Product identifier is too long.")
 
     if not normalized_id.isascii() or not all(
-        char.isalnum() or char == "-"
-        for char in normalized_id
+        char.isalnum() or char == "-" for char in normalized_id
     ):
         raise ValueError("Invalid product identifier.")
 
@@ -43,8 +42,7 @@ def ask_inventory_agent(product_id: str) -> str:
     inventory_agent = create_inventory_agent()
 
     request = (
-        f"Check the current available stock for product "
-        f"{normalized_id}. Use the inventory tool."
+        f"Check the current available stock for product {normalized_id}. Use the inventory tool."
     )
 
     start_time = time.perf_counter()
@@ -56,13 +54,9 @@ def ask_inventory_agent(product_id: str) -> str:
 
     elapsed_time = time.perf_counter() - start_time
 
-    metrics = result.metrics.tool_metrics.get(
-        "get_product_stock"
-    )
+    metrics = result.metrics.tool_metrics.get("get_product_stock")
 
-    successful_calls = (
-        metrics.success_count if metrics else 0
-    )
+    successful_calls = metrics.success_count if metrics else 0
 
     print("\n[INVENTORY AGENT COMPLETED]")
     print(f"Execution time: {elapsed_time:.2f} seconds")
@@ -71,21 +65,15 @@ def ask_inventory_agent(product_id: str) -> str:
     print(f"Response: {str(result)}")
 
     if successful_calls < 1:
-        raise RuntimeError(
-            "Inventory agent did not complete a successful stock lookup."
-        )
+        raise RuntimeError("Inventory agent did not complete a successful stock lookup.")
 
     if result.stop_reason != "end_turn":
-        raise RuntimeError(
-            "Inventory agent did not finish normally."
-        )
+        raise RuntimeError("Inventory agent did not finish normally.")
 
     response = str(result).strip()
 
     if not response:
-        raise RuntimeError(
-            "Inventory agent returned an empty response."
-        )
+        raise RuntimeError("Inventory agent returned an empty response.")
 
     print("[RETURN] Inventory Agent -> Orchestrator")
     print("=" * 60)
@@ -137,14 +125,10 @@ def create_order_intake_tool(customer_message: str):
         print(f"Response:\n{response}")
 
         if result.stop_reason != "end_turn":
-            raise RuntimeError(
-                "Order intake agent did not finish normally."
-            )
+            raise RuntimeError("Order intake agent did not finish normally.")
 
         if not response:
-            raise RuntimeError(
-                "Order intake agent returned an empty response."
-            )
+            raise RuntimeError("Order intake agent returned an empty response.")
 
         print("[RETURN] Order Intake Agent -> Orchestrator")
         print("=" * 60)

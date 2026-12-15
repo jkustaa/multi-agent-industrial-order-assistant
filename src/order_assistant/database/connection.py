@@ -1,11 +1,9 @@
 """SQLite connection management for the order assistant."""
 
 import sqlite3
-
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
@@ -73,6 +71,4 @@ def initialize_database(
         database_path,
         read_only=False,
     ) as connection:
-        connection.executescript(
-            "BEGIN IMMEDIATE;\n" + schema
-        )
+        connection.executescript("BEGIN IMMEDIATE;\n" + schema)

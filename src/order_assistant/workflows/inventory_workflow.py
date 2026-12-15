@@ -73,11 +73,7 @@ def retrieve_inventory(product_id: str) -> dict:
     def before_tools(event: BeforeToolsEvent) -> None:
         """Allow exactly one lookup for the expected product."""
 
-        calls = [
-            block["toolUse"]
-            for block in event.message["content"]
-            if "toolUse" in block
-        ]
+        calls = [block["toolUse"] for block in event.message["content"] if "toolUse" in block]
 
         if len(calls) != 1:
             event.cancel = "Exactly one inventory lookup is required."
@@ -125,10 +121,7 @@ def retrieve_inventory(product_id: str) -> dict:
     agent.hooks.add_callback(BeforeToolsEvent, before_tools)
     agent.hooks.add_callback(AfterToolsEvent, after_tools)
 
-    request = (
-        f"Check available stock for {sku}. "
-        "Use get_product_stock."
-    )
+    request = f"Check available stock for {sku}. Use get_product_stock."
 
     print("\n" + "=" * 65)
     print(f"[WORKFLOW] Inventory retrieval: {sku}")
@@ -143,28 +136,18 @@ def retrieve_inventory(product_id: str) -> dict:
 
     elapsed_time = time.perf_counter() - start_time
 
-    metrics = result.metrics.tool_metrics.get(
-        "get_product_stock"
-    )
+    metrics = result.metrics.tool_metrics.get("get_product_stock")
 
-    successful_calls = (
-        metrics.success_count if metrics else 0
-    )
+    successful_calls = metrics.success_count if metrics else 0
 
     if result.stop_reason != "end_turn":
-        raise RuntimeError(
-            "Inventory agent did not finish normally."
-        )
+        raise RuntimeError("Inventory agent did not finish normally.")
 
     if successful_calls != 1:
-        raise RuntimeError(
-            "Expected exactly one successful inventory lookup."
-        )
+        raise RuntimeError("Expected exactly one successful inventory lookup.")
 
     if len(records) != 1:
-        raise RuntimeError(
-            "Expected exactly one captured inventory result."
-        )
+        raise RuntimeError("Expected exactly one captured inventory result.")
 
     record = records[0]
 

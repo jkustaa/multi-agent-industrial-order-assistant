@@ -1,5 +1,7 @@
 import json
+
 from fastapi.testclient import TestClient
+
 from order_assistant import api
 from order_assistant.observability import telemetry
 from order_assistant.observability.activity import observe
@@ -36,8 +38,9 @@ def test_failed_stream_has_matching_id(monkeypatch):
         observe("document", int, "private_text")
 
     monkeypatch.setattr(api, "run", fail)
-    response = client.post("/v1/quotations/stream", json={
-        "message": "private_text", "email": "test@example.com"})
+    response = client.post(
+        "/v1/quotations/stream", json={"message": "private_text", "email": "test@example.com"}
+    )
     assert response.status_code == 200
     assert json.loads(response.text.splitlines()[-1]) == {"error": 503}
     events = [json.loads(line) for line in logs]

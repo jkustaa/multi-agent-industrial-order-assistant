@@ -1,19 +1,20 @@
 """Local quotation API. Run one worker on loopback."""
+
 import logging
-from fastapi.exceptions import RequestValidationError
-from order_assistant.observability.telemetry import RequestLog, invalid_request, record
 from threading import Lock
-from fastapi.responses import StreamingResponse
-from order_assistant.observability.activity import stream_quote
-from order_assistant import decisions, history
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from order_assistant.workflows.structured_quote import run
+from order_assistant import decisions, history
+from order_assistant.observability.activity import stream_quote
+from order_assistant.observability.telemetry import RequestLog, invalid_request, record
 from order_assistant.rag.quotation import policies
+from order_assistant.workflows.structured_quote import run
 
 app = FastAPI(title="Industrial Order Assistant", version="0.1.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "api"])
@@ -50,10 +51,13 @@ async def health():
     return {"status": "ok", "busy": busy.locked()}
 
 
-@app.post("/v1/quotations", responses={
-    409: {"description": "Worker busy"},
-    503: {"description": "Workflow failed"},
-})
+@app.post(
+    "/v1/quotations",
+    responses={
+        409: {"description": "Worker busy"},
+        503: {"description": "Workflow failed"},
+    },
+)
 def quote(request: QuoteRequest) -> Draft:
     """Generate an unsigned draft using local agents and indexed policies."""
     if not busy.acquire(blocking=False):
@@ -77,7 +81,6 @@ def quote(request: QuoteRequest) -> Draft:
         raise HTTPException(503, "Quotation processing failed") from None
     finally:
         busy.release()
-
 
 
 @app.post("/v1/quotations/stream", response_class=StreamingResponse)

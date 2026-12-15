@@ -1,10 +1,11 @@
 from io import BytesIO
 
 from pypdf import PdfReader
+from test_decisions import approve, client
+
 from order_assistant import history
 from order_assistant.database.connection import get_connection
 from order_assistant.exports import render_pdf
-from test_decisions import case, client, approve
 
 
 def test_history_pdf(case, monkeypatch):
@@ -14,7 +15,7 @@ def test_history_pdf(case, monkeypatch):
     receipt = client.post(url, json=approve).json()
     with get_connection(path, read_only=False) as db:
         db.execute("UPDATE prices SET unit_price_cents=5")
-    order, = client.get("/v1/orders").json()
+    (order,) = client.get("/v1/orders").json()
     assert order["order_number"] == receipt["order_number"]
     pdf = PdfReader(BytesIO(render_pdf(order)))
     assert len(pdf.pages) == 1

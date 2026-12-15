@@ -5,7 +5,6 @@ import time
 
 from ollama import Client, ResponseError
 
-
 OLLAMA_HOST = "http://127.0.0.1:11434"
 MODEL_ID = "qwen2.5:3b"
 
@@ -26,9 +25,7 @@ def main() -> int:
     try:
         response = client.list()
 
-        available_models = [
-            model.model for model in response.models
-        ]
+        available_models = [model.model for model in response.models]
 
         print("\nAvailable models:")
 
@@ -50,8 +47,7 @@ def main() -> int:
                 {
                     "role": "system",
                     "content": (
-                        "You are an industrial order assistant. "
-                        "Answer briefly and accurately."
+                        "You are an industrial order assistant. Answer briefly and accurately."
                     ),
                 },
                 {
@@ -86,9 +82,7 @@ def main() -> int:
         print(f"Output tokens: {result.eval_count}")
 
         if result.eval_count and result.eval_duration:
-            tokens_per_second = (
-                result.eval_count / (result.eval_duration / 1e9)
-            )
+            tokens_per_second = result.eval_count / (result.eval_duration / 1e9)
             print(f"Generation speed: {tokens_per_second:.2f} tokens/s")
 
         print("\nInference completed successfully.")

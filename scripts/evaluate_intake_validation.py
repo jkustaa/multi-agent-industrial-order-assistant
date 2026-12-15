@@ -2,24 +2,13 @@
 
 from order_assistant.workflows.intake_validation import verified_lines
 
-
 ENGLISH_MESSAGE = (
-    "Please provide a quotation for 10 units of PS-100 "
-    "and 2 units of EM-150. Delivery to Tampere."
+    "Please provide a quotation for 10 units of PS-100 and 2 units of EM-150. Delivery to Tampere."
 )
 
-FINNISH_MESSAGE = (
-    "Pyydän tarjouksen tuotteista 10 kpl PS-100 "
-    "ja 2 kpl EM-150. Toimitus Tampere."
-)
+FINNISH_MESSAGE = "Pyydän tarjouksen tuotteista 10 kpl PS-100 ja 2 kpl EM-150. Toimitus Tampere."
 
-RESPONSE = (
-    "Request type: QUOTATION\n"
-    "Products:\n"
-    "- 10 | PS-100\n"
-    "- 2 | EM-150\n"
-    "Delivery city: Tampere"
-)
+RESPONSE = "Request type: QUOTATION\nProducts:\n- 10 | PS-100\n- 2 | EM-150\nDelivery city: Tampere"
 
 EXPECTED = [
     ("PS-100", 10),
@@ -117,9 +106,7 @@ def main() -> None:
             result = verified_lines(message, response)
 
             if result != EXPECTED:
-                raise AssertionError(
-                    f"Unexpected product lines: {result}"
-                )
+                raise AssertionError(f"Unexpected product lines: {result}")
 
             print(f"PASS: {name}")
             passed += 1

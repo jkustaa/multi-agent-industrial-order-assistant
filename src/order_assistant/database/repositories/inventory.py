@@ -65,9 +65,7 @@ class InventoryRepository:
             return None
 
         if row["available_stock"] is None:
-            raise RuntimeError(
-                f"Inventory record missing for product {row['sku']}"
-            )
+            raise RuntimeError(f"Inventory record missing for product {row['sku']}")
 
         return InventoryRecord(
             product_id=row["product_id"],
@@ -86,9 +84,7 @@ class InventoryRepository:
         """Return active products at or below the stock threshold."""
 
         if type(threshold) is not int or threshold < 0:
-            raise ValueError(
-                "Stock threshold must be a non-negative integer."
-            )
+            raise ValueError("Stock threshold must be a non-negative integer.")
 
         query = """
             SELECT

@@ -1,13 +1,15 @@
 """Per-request event stream. Only fixed labels and elapsed time enter the log."""
+
+import json
 from contextvars import ContextVar, copy_context
-from order_assistant.observability.telemetry import record
 from queue import SimpleQueue
 from threading import Thread
 from time import monotonic
-import json
 
 from fastapi import HTTPException
 from fastapi.responses import StreamingResponse
+
+from order_assistant.observability.telemetry import record
 
 _sink = ContextVar("quotation_events", default=None)
 
@@ -34,7 +36,7 @@ def stream_quote(handler, request):
         start = monotonic()
 
         def emit(label, status):
-            elapsed = round(monotonic()-start, 2)
+            elapsed = round(monotonic() - start, 2)
             record("activity", operation=label, status=status, seconds=elapsed)
             queue.put(dict(event=label, status=status, seconds=elapsed))
 
@@ -57,5 +59,6 @@ def stream_quote(handler, request):
         for item in iter(queue.get, None):
             yield json.dumps(item) + "\n"
 
-    return StreamingResponse(lines(), media_type="application/x-ndjson",
-                             headers={"Cache-Control": "no-store"})
+    return StreamingResponse(
+        lines(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"}
+    )

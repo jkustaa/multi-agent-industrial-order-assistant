@@ -65,7 +65,6 @@ class ProductRepository:
             self.database_path,
             read_only=True,
         ) as connection:
-
             connection.create_function(
                 "search_key",
                 1,
@@ -78,10 +77,7 @@ class ProductRepository:
                 {"term": target},
             ).fetchall()
 
-        candidates = [
-            dict(row)
-            for row in rows
-        ]
+        candidates = [dict(row) for row in rows]
 
         count = len(candidates)
 

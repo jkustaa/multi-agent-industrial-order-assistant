@@ -19,6 +19,10 @@ Open **Agent activity** to inspect tool calls. Download the draft PDF or
 reject the draft. Approving a customer order reserves real units in the local
 demo database. **Orders** lists committed orders and confirmation PDFs.
 
+> **Mistä tuo 1 952,97 € tulee?** Alennusten jälkeen tuotteet maksavat
+> 1 517,15 €. Rahti Vaasasta Tampereelle on 39 € ja arvonlisävero 396,82 €.
+> Python laskee summat sentteinä. Voit siis tarkistaa laskun itsekin.
+
 ## Setup on macOS or Linux
 
 Install Git, uv and native Ollama. Run the following in a fresh checkout with
@@ -79,6 +83,27 @@ QA checks consistency. A single API worker handles one quotation at a time.
 [Activity](docs/activity.md) describes the NDJSON stream.
 [Decisions](docs/decisions.md) explains transaction boundaries.
 
+<details>
+<summary><strong>Suomeksi · Kuka tekee mitä ja missä kohtaa ihminen päättää?</strong></summary>
+
+Yksi agentti ohjaa viestin dokumenttiagentille, joka poimii siitä tuotteet,
+määrät ja toimituspaikan. Sen jälkeen Python määrää, missä järjestyksessä
+muut agentit pääsevät töihin. Jokaisella on käytössään oma rajattu työkalunsa.
+
+Jos viestissä lukee vain ”paineanturi”, tuoteluettelosta voi löytyä monta
+sopivaa vaihtoehtoa. Silloin käyttäjä näkee, että tuotetta pitää tarkentaa.
+Tuotekoodilla `PS-100` päästään suoraan oikeaan tuotteeseen.
+
+Toimitusehtoja varten sovellus hakee yrityksen ohjeista asiaan liittyvät
+kohdat. Tätä kutsutaan RAGiksi. Käyttäjä näkee myös tekstin, josta tieto löytyi.
+
+Tarjouksen teko ei vielä varaa tavaraa. Kun asiakas on hyväksynyt tarjouksen,
+käyttäjä vahvistaa tilauksen. Sovellus tarkistaa saatavuuden uudelleen ja
+tallentaa tilauksen sekä varauksen samalla kertaa. Jos jompikumpi vaihe
+epäonnistuu, molemmat muutokset perutaan.
+
+</details>
+
 ## Verification
 
 ```sh
@@ -99,8 +124,24 @@ Text-based PDF, EML and TXT uploads are supported within [document limits](docs/
 Generated documents use [stored amounts and current labels](docs/exports.md).
 Model responses may vary. CPU inference can take several minutes.
 
-Future work includes controlled architecture comparisons, authentication,
+## Local benchmark
+
+The hybrid workflow had the lowest median latency in all four cases.
+All 36 trials passed application checks, including six that used source-based recovery.
+
+![Local workflow latency](docs/images/benchmark.svg)
+
+[Results, limitations and trial data](docs/benchmark-results.md)
+
+## Roadmap
+
+Future work includes broader evaluation, authentication,
 durable review history and an optional AWS deployment.
+
+## Sovellus kuvina
+
+Ensimmäisessä kuvassa näkyy tarjous asiakkaalle. Toisesta näkee, mitkä
+agentit osallistuivat sen käsittelyyn.
 
 ![Quotation breakdown](docs/images/quote.png)
 

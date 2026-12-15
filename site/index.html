@@ -8,6 +8,18 @@
 #basket>.row{flex-wrap:wrap;margin-bottom:12px}
 #restore{display:flex;align-items:center;gap:8px;font-size:14px;padding:0 10px;border-radius:10px;min-height:44px}
 #restore span{font-size:23px}
+.options{display:flex;gap:4px;padding:4px;background:#edf3f1;border-radius:12px}
+.options label{flex:1;text-align:center;margin:0;padding:10px 3px;border-radius:9px;cursor:pointer;font-weight:600}
+.options label:has(:checked){background:white;box-shadow:0 1px 5px #16333620;color:#076c5a}
+.options input,#discount{width:auto;accent-color:#076c5a;margin-right:6px}
+fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-weight:bold;padding:0 0 6px}
+#cost{padding:16px 18px;background:#103c40;color:white;border-radius:12px;margin:12px 0;font-size:14px;font-variant-numeric:tabular-nums}
+#cost .row{margin:4px 0;flex-wrap:wrap}#cost .sum{border-top:1px solid #ffffff44;padding-top:10px;margin-top:10px;align-items:baseline}
+#cost strong{font-size:23px;overflow-wrap:anywhere}#cost small{color:#c1e9de;margin-top:6px}
+.line b{font-size:14px}.line output{font-weight:600;font-size:14px}.line input{width:78px}
+#basket{scroll-margin-top:55px;min-width:0}#noteBlock summary{cursor:pointer;color:#066657;font-size:14px}
+#noteBlock{margin-top:14px}#msg{margin-top:6px}#previewCost{margin-top:10px;font-weight:650;color:#076c5a}
+@media(max-width:440px){.line .row{gap:4px;flex-wrap:wrap}.line input{width:68px}.options label{font-size:13px}}
 </style>
 <header><b><i>///</i> Westbay Industrial Supplies</b><a href="benchmarks.html">Explore recorded trials ↗</a></header>
 <main><h1>Build a quote request</h1><p>Choose up to five products. Use fictional details only. This browser demo keeps your request on this device.</p>
@@ -17,14 +29,19 @@
 <div class="row"><small id="count"></small><button class="link" id="reset">Reset filters</button></div><div id="list"></div></section>
 <aside id="basket"><div class="row"><h2>Your request</h2><button class="link" id="example">Load example</button><button type="button" id="restore" hidden title="Restore previous items and city">Exit example <span aria-hidden="true">×</span></button></div>
 <form id="builder"><div id="lines"></div><small id="msg" role="status"></small>
-<label for="notes">Need help choosing? Add a question</label><textarea rows="2" maxlength="400" id="notes" placeholder="I need a pressure sensor for a 16 bar line. Which model fits?"></textarea>
-<h3>Delivery in Finland</h3><label for="city">City</label><select id="city"><option>Tampere</option><option>Vaasa</option><option>Turku</option></select>
-<label for="street">Street address (optional)</label><input id="street" minlength="3" maxlength="120" autocomplete="off" placeholder="Esimerkkitie 12">
+<fieldset><legend>How would you like to receive it?</legend>
+<div class="options"><label><input id="ship" type="radio" name="method" checked>Delivery</label><label><input id="collect" type="radio" name="method">Vaasa pickup</label></div></fieldset>
+<div id="destination"><label for="city">City</label><select id="city"><option>Tampere</option><option>Vaasa</option><option>Turku</option></select>
+</div>
+<label><input id="discount" type="checkbox">Apply 5% sample discount</label>
+<div id="cost" aria-live="polite"></div>
+<div id="address"><label for="street">Street address (optional)</label><input id="street" minlength="3" maxlength="120" autocomplete="off" placeholder="Esimerkkitie 12">
 <label for="postal">Postal code (optional)</label><input id="postal" pattern="[0-9]{5}" maxlength="5" inputmode="numeric" placeholder="33100" autocomplete="off">
-<label for="lang">Request language</label><select id="lang"><option>Suomi</option><option>English</option></select>
-<button class="primary">Preview request →</button><small>No order is placed. Prices and stock are sample data from the original catalog. Availability needs confirmation.</small></form></aside></div></main>
-<dialog id="preview"><div class="row"><h2>Request for quotation</h2><button type="button" class="dismiss" id="close" aria-label="Close preview" title="Close preview">×</button></div><textarea aria-label="Request preview" readonly rows="10" id="letter"></textarea><button class="primary" id="download">Download request (.txt)</button>
-<div id="agent"><h3>For the local assistant</h3><small>Paste this product request into the running app. Add the address at approval. Notes are for human review.</small><textarea readonly id="plain" aria-label="Local assistant request" rows="3"></textarea></div><small id="manual">Ask a person to review this question before ordering.</small></dialog>
+</div><details id="noteBlock"><summary>Need help choosing? Add a question</summary><label for="notes">Request notes</label><textarea rows="2" maxlength="400" id="notes" placeholder="I need a pressure sensor for a 16 bar line. Which model fits?"></textarea>
+</details><label for="lang">Request language</label><select id="lang"><option>Suomi</option><option>English</option></select>
+<button class="primary">Preview request →</button><small>Demo only. No AI, stock check or order submission. Times are illustrative.</small></form></aside></div></main>
+<dialog id="preview"><div class="row"><h2>Request for quotation</h2><button type="button" class="dismiss" id="close" aria-label="Close preview" title="Close preview">×</button></div><div id="previewCost"></div><textarea aria-label="Request preview" readonly rows="10" id="letter"></textarea><button class="primary" id="download">Download request (.txt)</button>
+<div id="agent"><h3>For the local assistant</h3><small>Paste this product request into the running app. Add the address at approval. The local app applies its own discounts. Notes are for human review.</small><textarea readonly id="plain" aria-label="Local assistant request" rows="3"></textarea></div><small id="manual">Ask a person to review this question before ordering.</small></dialog>
 <script>
 const catalog=[["PS-100", "PRESSURE", "Pressure Sensor 0-10 bar", 8990, 50, 2, "paineanturi", "paineanturia", "pressure sensor", "pressure sensors"], ["PS-200", "PRESSURE", "Pressure Sensor 0-25 bar", 11990, 15, 3, "paineanturi", "paineanturia", "pressure sensor", "pressure sensors"], ["PS-300", "PRESSURE", "Pressure Sensor 0-100 bar", 18900, 5, 0, "paineanturi", "paineanturia", "pressure sensor", "pressure sensors"], ["TS-100", "TEMPERATURE", "Temperature Sensor PT100", 6500, 40, 8, "l\u00e4mp\u00f6tila-anturi", "l\u00e4mp\u00f6tila-anturista", "temperature sensor", "temperature sensors"], ["TS-200", "TEMPERATURE", "Temperature Sensor PT1000", 7900, 20, 2, "l\u00e4mp\u00f6tila-anturi", "l\u00e4mp\u00f6tila-anturista", "temperature sensor", "temperature sensors"], ["TS-300", "TEMPERATURE", "Temperature Transmitter", 14900, 7, 0, "l\u00e4mp\u00f6tilal\u00e4hetin", "l\u00e4mp\u00f6tilal\u00e4hetint\u00e4", "temperature transmitter", "temperature transmitters"], ["PR-100", "PROXIMITY", "Inductive Proximity Sensor M12", 3990, 70, 5, "l\u00e4hestymisanturi", "l\u00e4hestymisanturia", "proximity sensor", "proximity sensors"], ["PR-200", "PROXIMITY", "Inductive Proximity Sensor M18", 4990, 40, 5, "l\u00e4hestymisanturi", "l\u00e4hestymisanturia", "proximity sensor", "proximity sensors"], ["PR-300", "PROXIMITY", "Capacitive Proximity Sensor M30", 7990, 14, 0, "l\u00e4hestymisanturi", "l\u00e4hestymisanturia", "proximity sensor", "proximity sensors"], ["EM-150", "MOTORS", "Electric Motor 1.5 kW", 34900, 10, 2, "s\u00e4hk\u00f6moottori", "s\u00e4hk\u00f6moottoria", "electric motor", "electric motors"], ["EM-300", "MOTORS", "Electric Motor 3.0 kW", 52900, 4, 1, "s\u00e4hk\u00f6moottori", "s\u00e4hk\u00f6moottoria", "electric motor", "electric motors"], ["EM-550", "MOTORS", "Electric Motor 5.5 kW", 84900, 2, 0, "s\u00e4hk\u00f6moottori", "s\u00e4hk\u00f6moottoria", "electric motor", "electric motors"], ["VFD-150", "DRIVES", "Frequency Converter 1.5 kW", 29900, 12, 2, "taajuusmuuttaja", "taajuusmuuttajasta", "frequency converter", "frequency converters"], ["VFD-300", "DRIVES", "Frequency Converter 3.0 kW", 44900, 8, 2, "taajuusmuuttaja", "taajuusmuuttajasta", "frequency converter", "frequency converters"], ["VFD-550", "DRIVES", "Frequency Converter 5.5 kW", 64900, 0, 0, "taajuusmuuttaja", "taajuusmuuttajasta", "frequency converter", "frequency converters"], ["BV-025", "VALVES", "Ball Valve DN25", 4250, 80, 5, "palloventtiili", "venttiili\u00e4", "ball valve", "valves"], ["BV-050", "VALVES", "Ball Valve DN50", 7990, 5, 5, "palloventtiili", "venttiili\u00e4", "ball valve", "valves"], ["SV-024", "VALVES", "Solenoid Valve 24 V", 12900, 20, 4, "magneettiventtiili", "venttiili\u00e4", "solenoid valve", "valves"], ["BR-6204", "BEARINGS", "Ball Bearing 6204", 1290, 200, 20, "laakeri", "laakerista", "ball bearing", "bearings"], ["BR-6205", "BEARINGS", "Ball Bearing 6205", 1590, 150, 25, "laakeri", "laakerista", "ball bearing", "bearings"], ["BR-6306", "BEARINGS", "Ball Bearing 6306", 2490, 50, 8, "laakeri", "laakerista", "ball bearing", "bearings"], ["HP-010", "PUMPS", "Hydraulic Pump 10 L/min", 49000, 10, 1, "hydraulipumppu", "hydraulipumppua", "hydraulic pump", "hydraulic pumps"], ["HP-025", "PUMPS", "Hydraulic Pump 25 L/min", 79000, 5, 1, "hydraulipumppu", "hydraulipumppua", "hydraulic pump", "hydraulic pumps"], ["HP-050", "PUMPS", "Hydraulic Pump 50 L/min", 119000, 1, 0, "hydraulipumppu", "hydraulipumppua", "hydraulic pump", "hydraulic pumps"], ["RL-024", "ELECTRICAL", "Industrial Relay 24 V", 1850, 100, 14, "rele", "relett\u00e4", "relay", "relays"], ["RL-230", "ELECTRICAL", "Industrial Relay 230 V", 2290, 50, 6, "rele", "relett\u00e4", "relay", "relays"], ["FU-010", "ELECTRICAL", "Industrial Fuse 10 A", 490, 300, 50, "sulake", "sulaketta", "fuse", "fuses"], ["PLC-100", "AUTOMATION", "Compact PLC Controller", 45900, 8, 2, "ohjelmoitava logiikka", "logiikkaa", "PLC controller", "PLC controllers"], ["PLC-200", "AUTOMATION", "Modular PLC Controller", 89900, 4, 1, "ohjelmoitava logiikka", "logiikkaa", "PLC controller", "PLC controllers"], ["HMI-070", "AUTOMATION", "Industrial HMI Panel 7 inch", 64900, 6, 1, "k\u00e4ytt\u00f6paneeli", "k\u00e4ytt\u00f6paneelia", "HMI panel", "HMI panels"]],categories=[["PRESSURE", "Pressure Sensors"], ["TEMPERATURE", "Temperature Sensors"], ["PROXIMITY", "Proximity Sensors"], ["MOTORS", "Electric Motors"], ["DRIVES", "Frequency Converters"], ["VALVES", "Industrial Valves"], ["BEARINGS", "Industrial Bearings"], ["PUMPS", "Hydraulic Pumps"], ["ELECTRICAL", "Electrical Components"], ["AUTOMATION", "Automation Systems"]];
 const $=id=>document.getElementById(id),cart=new Map(),eur=n=>(n/100).toLocaleString('en-IE',{style:'currency',currency:'EUR'});
@@ -35,38 +52,85 @@ function show(){
  const all=catalog.filter(p=>(!c||p[1]===c)&&[p[0],p[2],...p.slice(6)].join(' ').toLowerCase().includes(q));
  $('count').textContent=all.length+' of 30 products';
  $('help').textContent=c?tips[categories.findIndex(x=>x[0]===c)]:'Search in Finnish or English, or select a category for buying tips. If unsure, write a question instead of choosing a product.';
- $('list').innerHTML=all.map(([id,,name,price,a,b])=>'<div class="item"><div><div class="sku">'+id+'</div><b>'+name+'</b><small>'+eur(price)+' excl. VAT · '+(a-b)+' available in sample</small></div><button data-add="'+id+'" '+(cart.has(id)||cart.size>=5?'disabled':'')+'>'+(cart.has(id)?'Added':'＋ Add')+'</button></div>').join('')||'<p>No match. Try a broader search or describe the part in your request.</p>';
+ $('list').innerHTML=all.map(([id,,name,price,a,b])=>'<div class="item"><div><div class="sku">'+id+'</div><b>'+name+'</b><small>'+eur(price)+' / unit excl. VAT</small></div><button data-add="'+id+'" '+(cart.has(id)||cart.size>=5?'disabled':'')+'>'+(cart.has(id)?'Added':'＋ Add')+'</button></div>').join('')||'<p>No match. Try a broader search or describe the part in your request.</p>';
 }
 function draw(){
- $('lines').innerHTML=Array.from(cart,([id,n])=>'<div class="line"><b>'+catalog.find(p=>p[0]===id)[2]+'</b><div class="row"><label>'+id+' × <input required type="number" min="1" max="999999" step="1" data-qty="'+id+'" value="'+n+'"></label><button type="button" class="link" data-remove="'+id+'">Remove</button></div></div>').join('')||'<small id="empty">Add a product or ask for help below.</small>';
+ $('lines').innerHTML=Array.from(cart,([id,n])=>'<div class="line"><b>'+catalog.find(p=>p[0]===id)[2]+'</b><div class="row"><label>'+id+' × <input required type="number" min="1" max="999999" step="1" data-qty="'+id+'" value="'+n+'"></label><output id="net-'+id+'"></output><button type="button" class="link" data-remove="'+id+'">Remove</button></div></div>').join('')||'<small id="empty">Add a product or ask for help below.</small>';
  $('jump').textContent='View request ('+cart.size+'/5) ↓';warn();show()
 }
-function warn(){
- const low=catalog.filter(([id,,,price,a,b])=>cart.get(id)>a-b).map(p=>p[0]);
- $('msg').textContent=(cart.size===5?'Five products selected. ':'')+(low.length?'Check availability for '+low.join(', '):'')
+const rates={Tampere:[3900,3],Vaasa:[1200,2],Turku:[4900,4]};
+function estimate(){
+ const pickup=$('collect').checked;
+ const [freight,days]=pickup?[0,1]:rates[$('city').value];
+ let goods=0,discount=0,valid=true;
+ const lines=[];
+ for(const [id,value] of cart){
+  const qty=Number(value),unit=catalog.find(p=>p[0]===id)[3];
+  if(!Number.isInteger(qty)||qty<1||qty>999999){valid=false;$('net-'+id).textContent='—';continue}
+  const gross=qty*unit;
+  const cut=$('discount').checked?Math.floor((gross*5+50)/100):0;
+  goods+=gross;discount+=cut;
+  $('net-'+id).textContent=eur(gross-cut);
+  lines.push(qty+' × '+id+' — '+catalog.find(p=>p[0]===id)[2]+' · '+eur(gross-cut));
+ }
+ if(!cart.size||!valid)return null;
+ const base=goods-discount+freight,vat=Math.floor((base*255+500)/1000);
+ return {goods,discount,freight,vat,total:base+vat,days,lines,pickup};
 }
+function warn(){
+ const pickup=$('collect').checked;
+ $('address').hidden=$('destination').hidden=pickup;
+ $('street').disabled=$('postal').disabled=pickup;
+ const e=estimate();
+ $('msg').textContent=cart.size&&!e?'Enter whole quantities from 1 to 999999.':cart.size===5?'Five products selected.':'';
+ $('cost').hidden=!e;
+ $('jump').textContent='View request ('+cart.size+'/5)'+(e?' · '+eur(e.total):'')+' ↓';
+ if(!e){$('cost').replaceChildren();return}
+ const row=(name,value)=>'<div class="row"><span>'+name+'</span><b>'+eur(value)+'</b></div>';
+ $('cost').innerHTML=row('Products',e.goods)+(e.discount?row('Sample discount (5%)',-e.discount):'')+
+ row(pickup?'Pickup in Vaasa':'Shipping to '+$('city').value,e.freight)+row('VAT (25.5%)',e.vat)+
+ '<div class="row sum">Estimated total<strong>'+eur(e.total)+'</strong></div><small>'+
+ (pickup?'Sample pickup · next business day':'Sample delivery · '+e.days+' business days')+'</small>';
+}
+for(const id of ['city','ship','collect','discount'])$(id).onchange=warn;
 $('list').onclick=e=>{const id=e.target.dataset.add;if(id&&cart.size<5){cart.set(id,1);draw()}};
 $('lines').onclick=e=>{if(cart.delete(e.target.dataset.remove))draw()};
 $('lines').oninput=e=>{cart.set(e.target.dataset.qty,e.target.value);warn()};
 $('query').oninput=show;$('category').onchange=show;$('reset').onclick=()=>{$('query').value='';$('category').value='';show()};
-$('example').onclick=()=>{const previous=new Map(cart),city=$('city').value;
+$('example').onclick=()=>{const previous=new Map(cart),city=$('city').value,pickup=$('collect').checked,reduced=$('discount').checked;
  $('example').hidden=true;$('restore').hidden=false;
  $('restore').onclick=()=>{
   cart.clear();previous.forEach((value,key)=>cart.set(key,value));
-  $('city').value=city;$('restore').hidden=true;$('example').hidden=false;
+  $(pickup?'collect':'ship').checked=true;$('discount').checked=reduced;$('city').value=city;$('restore').hidden=true;$('example').hidden=false;
   draw();$('example').focus();
  };
  $('restore').focus();
- cart.clear();cart.set('PS-100',10);cart.set('EM-150',2);$('city').value='Tampere';draw()};
+ $('ship').checked=true;$('discount').checked=true;cart.clear();cart.set('PS-100',10);cart.set('EM-150',2);$('city').value='Tampere';draw()};
 $('builder').onsubmit=e=>{
  e.preventDefault();const fi=$('lang').value==='Suomi',city=$('city').value,notes=$('notes').value.trim(),street=$('street').value.trim(),postal=$('postal').value;
- if(!cart.size&&!notes){$('msg').textContent='Select a product or write a question.';$('notes').focus();return}
- if((street||postal)&&(!postal||street.length<3)){$('msg').textContent='Enter both street and postal code, or leave both empty.';return}
+ if(!cart.size&&!notes){$('msg').textContent='Select a product or write a question.';$('noteBlock').open=true;$('notes').focus();return}
+ const pickup=$('collect').checked;
+ if(!pickup&&(street||postal)&&(!postal||street.length<3)){$('msg').textContent='Enter both street and postal code, or leave both empty.';return}
  warn();
  const items=Array.from(cart,([id,n])=>n+(fi?' kpl ':' units of ')+id);
  const sentence=fi?'Hei! Pyydän tarjouksen '+items.join(' ja ')+' '+({Tampere:'Tampereelle',Vaasa:'Vaasaan',Turku:'Turkuun'})[city]+'.':'Please quote '+items.join(' and ')+' for delivery to '+city+'.';
- $('letter').value=[cart.size?sentence:(fi?'Hei! Tarvitsen apua tuotteen valinnassa.':'Please help me choose a product.'),...Array.from(cart,([id,n])=>n+' × '+id+' — '+catalog.find(p=>p[0]===id)[2]),notes,(fi?'Toimitus':'Delivery')+' — '+(street?street+', '+postal+' ':'')+city].filter(Boolean).join('\n\n');
- $('plain').value=cart.size?sentence:'';$('agent').hidden=!cart.size;$('manual').hidden=!!cart.size;$('preview').showModal()
+ const bill=estimate();
+ const method=pickup?(fi?'Nouto Vaasasta':'Pickup in Vaasa'):(fi?'Toimitus':'Delivery')+' — '+(street?street+', '+postal+' ':'')+city;
+ const lead=pickup?(fi?'Nouto seuraavana arkipäivänä':'Pickup next business day'):(fi?'Toimitus noin '+bill?.days+' arkipäivässä':'Delivery in about '+bill?.days+' business days');
+ const summary=bill?[
+   (fi?'Tuotteet ennen alennusta ':'Products before discount ')+eur(bill.goods),
+   bill.discount?(fi?'Esimerkkialennus 5 % −':'Sample discount 5% −')+eur(bill.discount):'',
+   (pickup?(fi?'Nouto ':'Pickup '):(fi?'Rahti ':'Shipping '))+eur(bill.freight),
+   (fi?'ALV 25,5 % ':'VAT 25.5% ')+eur(bill.vat),
+   (fi?'Arvio yhteensä ':'Estimated total ')+eur(bill.total),
+   lead,
+   fi?'Esimerkkilaskelma. Saatavuutta ei ole tarkistettu.':'Illustrative estimate. Availability has not been checked.'
+ ].filter(Boolean).join('\n'):'';
+ const first=pickup?(fi?'Hei! Pyydän tarjouksen noudolla Vaasasta.':'Please quote the items for pickup in Vaasa.'):sentence;
+ $('letter').value=[cart.size?first:(fi?'Hei! Tarvitsen apua tuotteen valinnassa.':'Please help me choose a product.'),...(bill?.lines||[]),notes,method,summary].filter(Boolean).join('\n\n');
+ $('previewCost').textContent=bill?'Estimated total incl. VAT · '+eur(bill.total):'';
+ $('plain').value=cart.size&&!pickup?sentence:'';$('agent').hidden=!cart.size||pickup;$('manual').hidden=!!cart.size;
+ $('preview').showModal()
 };
 $('close').onclick=()=>$('preview').close();
 $('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('letter').value],{type:'text/plain;charset=utf-8'}));a.download='westbay-request.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};

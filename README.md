@@ -41,6 +41,7 @@ demo database. **Orders** lists committed orders and confirmation PDFs.
 </details>
 
 ## Setup on macOS or Linux
+Using Windows? Follow the [Windows PowerShell guide](docs/windows.md).
 
 Install Git, uv and native Ollama. Run the following in a fresh checkout with
 Ollama running. On Linux, start the Ollama service or run `ollama serve`.

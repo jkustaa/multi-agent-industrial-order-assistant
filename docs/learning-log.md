@@ -119,3 +119,22 @@ A functional SHA256 test and Python import checks were used.
 
 Running an actual language model through Strands remains
 to be verified.
+
+## From the first model call to a containerized quotation
+
+The first Qwen runs mistranslated Finnish industrial terms. The document
+workflow now preserves source terms and checks quantities and cities before
+catalog matching. Ambiguous references require review. The pricing workflow
+uses Python and SQLite. A review found that quote generation ignored price
+validity dates. The regression suite now covers expired, future and historical
+records. The date comparison uses inclusive calendar days on the runtime host.
+
+The first Compose API container exited on a permission error in approval.py.
+A direct application import isolated the failing file. Normalizing source
+permissions and adding a non-root build-time import check fixed startup.
+The streamed demo returned EUR 1,952.97. One run took about 335 seconds.
+Observations from a single run cannot isolate container overhead.
+
+A trailing blank line in Dockerfile blocked the staged whitespace check.
+The archive therefore captured the previous commit. Before sharing a release,
+check the working tree and inspect the archive contents.

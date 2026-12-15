@@ -1,73 +1,102 @@
 # Multi-Agent Industrial Order Assistant
 
-A local-first multi-agent AI application for processing industrial
-purchase orders and quotation requests.
+A local quotation and order demo for Westbay Industrial Supplies Oy, a fictional
+Finnish supplier. Enter a Finnish or English request, review the extracted items,
+watch agent and tool events, then explicitly confirm or reject the draft.
+The demo uses Python 3.12, Strands Agents, Ollama, SQLite, FastAPI and Streamlit.
 
-The project explores how specialized AI agents can cooperate with
-deterministic business logic, structured databases and human oversight
-in an industrial order processing workflow.
+## Try a quote
 
-## Project Status
+Use `purchasing@example.com` with the seeded catalog.
 
-Early development. The initial development environment and project
-structure are being established.
+> Hei! Pyydän tarjouksen 10 kpl PS-100 ja 2 kpl EM-150 Tampereelle.
 
-## Objectives
+Expected with the original seed data and adequate stock: EUR 1,517.15 in goods
+after discount, EUR 39 freight and EUR 396.82 VAT, totaling **EUR 1,952.97**.
+Open **Agent activity** to inspect tool calls. Download the draft PDF or
+reject the draft. Approving a customer order reserves real units in the local
+demo database. **Orders** lists committed orders and confirmation PDFs.
 
-- Process Finnish and English customer requests.
-- Extract structured order information from unstructured documents.
-- Match requested products against a product catalog.
-- Verify inventory availability and pricing.
-- Calculate order totals using deterministic Python functions.
-- Retrieve relevant technical documentation and delivery terms.
-- Identify missing information and conflicting requirements.
-- Require human approval before committing orders.
-- Provide traceable agent actions and tool calls.
+## Setup on macOS or Linux
 
-## Planned Technology Stack
+Install Git, uv and native Ollama. Run the following in a fresh checkout with
+Ollama running. On Linux, start the Ollama service or run `ollama serve`.
+Initial dependency and model downloads require network access.
 
-| Component | Technology |
-|-----------|------------|
-| Language | Python 3.12 |
-| Agent framework | Strands Agents SDK |
-| Local inference | Ollama |
-| Language models | Qwen |
-| Data validation | Pydantic |
-| Relational database | SQLite |
-| Backend | FastAPI |
-| User interface | Streamlit |
-| Testing | Pytest |
-| Dependency management | uv |
-| Containerization | Docker Compose |
+```sh
+uv python install 3.12
+uv sync --locked
+ollama pull qwen2.5:3b
+ollama pull qwen3-embedding:0.6b
+PYTHONPATH=src uv run python scripts/init_db.py
+PYTHONPATH=src uv run python scripts/seed_db.py
+PYTHONPATH=src uv run python -m order_assistant.rag build
+```
 
-## Planned Agents
+Initialize and seed once on an empty database. Rebuild the index after editing
+knowledge documents. Keep runtime data under data/runtime out of Git.
+Intel macOS may require Rust and OpenSSL development files for cryptography.
 
-- Orchestrator Agent
-- Document Agent
-- Customer Agent
-- Product Agent
-- Inventory Agent
-- Pricing Agent
-- Delivery Agent
-- Quality Assurance Agent
+Start each process in a separate terminal at the project root.
 
-## Design Principles
+```sh
+PYTHONPATH=src uv run python -m uvicorn order_assistant.api:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
+```
 
-- Local-first execution
-- Human-in-the-loop approval
-- Deterministic business calculations
-- Least-privilege tool access
-- Structured input and output validation
-- Traceable decisions and tool execution
-- Testable and modular architecture
+```sh
+PYTHONPATH=src uv run streamlit run ui/quotes.py --server.address 127.0.0.1 --server.port 8501 --browser.gatherUsageStats false --theme.base light
+```
 
-## Scope
+Open [the workspace](http://127.0.0.1:8501) or [API documentation](http://127.0.0.1:8000/docs).
+For Docker Desktop on macOS, follow [the Compose guide](docs/docker.md) after
+preparing the data. Keep Ollama on the host. Stop native API and UI processes
+before starting containers.
 
-This is an independent educational and portfolio project based on
-a fictional industrial company.
+## Architecture
 
-All customer records, product information and business documents
-used in the project will be synthetic.
+```mermaid
+flowchart TD
+    UI[Streamlit] --> API[FastAPI]
+    API --> R[Orchestrator]
+    R -->|tool delegation| D[Document]
+    D --> V[Python source verification]
+    V --> P[Product] --> C[Customer]
+    C -->|unique SKU matches| I[Inventory per SKU] --> B[Pricing]
+    C -->|unresolved| L[Delivery]
+    B --> L --> Q[Quality assurance]
+    K[Markdown and SQLite embeddings] --> L
+    Q --> H[Human review]
+    H -->|explicit confirmation| T[Recheck and reserve in SQLite]
+```
 
-The initial version is intended to run locally without paid API keys
-or cloud infrastructure.
+The orchestrator delegates extraction. Python controls subsequent specialist
+calls. Product tools resolve aliases, customer tools retrieve discount eligibility,
+and inventory tools check availability. Pricing uses integer cents and basis
+points. Delivery combines fixed demo freight rates with retrieved policy evidence.
+QA checks consistency. A single API worker handles one quotation at a time.
+[Activity](docs/activity.md) describes the NDJSON stream.
+[Decisions](docs/decisions.md) explains transaction boundaries.
+
+## Verification
+
+```sh
+PYTHONPATH=src uv run python -m pytest -q tests
+PYTHONPATH=src uv run python -m pytest -q tests/test_quotation.py -k live --live
+```
+
+The first command skips the model test. The second requires both models,
+a populated database, a matching index and sufficient stock.
+See [observations and limitations](docs/evaluations.md) and
+[engineering notes](docs/learning-log.md).
+
+## Scope and limits
+
+Use synthetic data on loopback. Local callers are trusted. A sender match
+does not authenticate a customer. Pending decisions expire or disappear on
+restart. Input checks cover a limited quotation vocabulary and three cities.
+Text-based PDF, EML and TXT uploads are supported within [document limits](docs/uploads.md).
+Generated documents use [stored amounts and current labels](docs/exports.md).
+Model responses may vary. CPU inference can take several minutes.
+
+Future work includes controlled architecture comparisons, authentication,
+durable review history and an optional AWS deployment.

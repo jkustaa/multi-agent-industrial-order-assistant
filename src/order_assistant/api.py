@@ -1,10 +1,10 @@
 """Local quotation API. Run one worker on loopback."""
 import logging
 from fastapi.exceptions import RequestValidationError
-from order_assistant.telemetry import RequestLog, invalid_request, record
+from order_assistant.observability.telemetry import RequestLog, invalid_request, record
 from threading import Lock
 from fastapi.responses import StreamingResponse
-from order_assistant.activity import stream_quote
+from order_assistant.observability.activity import stream_quote
 from order_assistant import decisions, history
 from typing import Literal
 
@@ -12,7 +12,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
-from order_assistant.phase10.workflow import run
+from order_assistant.workflows.structured_quote import run
 from order_assistant.rag.quotation import policies
 
 app = FastAPI(title="Industrial Order Assistant", version="0.1.0")

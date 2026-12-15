@@ -1,4 +1,4 @@
-from order_assistant.phase10.intake import Document, verify
+from order_assistant.agents.document import Document, verify
 
 text = "Hei! Pyydän tarjouksen 10 kpl PS-100 ja 2 kpl EM-150 Tampereelle."
 data = dict(kind="QUOTATION", city="Tampere", items=[

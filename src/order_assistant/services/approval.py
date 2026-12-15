@@ -1,5 +1,5 @@
 """Approval transaction for a server-held quote snapshot."""
-from order_assistant.phase9.costs import totals
+from order_assistant.domain.pricing import totals
 
 
 class ApprovalConflict(ValueError):

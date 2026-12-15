@@ -5,9 +5,10 @@ import pytest
 from order_assistant.database.connection import get_connection
 from order_assistant.database.repositories import products
 from order_assistant.documents import process
-from order_assistant.phase10 import workflow
-from order_assistant.phase10.intake import Document, verify
-from order_assistant.phase9 import domain, workflow as specialists
+from order_assistant.workflows import structured_quote as workflow
+from order_assistant.agents.document import Document, verify
+from order_assistant.domain import quotation as domain
+from order_assistant.workflows import quotation as specialists
 
 EMAIL = "purchasing@example.com"
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "phase12" / "request.eml"

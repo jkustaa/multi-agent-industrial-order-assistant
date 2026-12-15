@@ -2,7 +2,7 @@
 import argparse
 import json
 from .store import search
-from order_assistant.phase10.workflow import run
+from order_assistant.workflows.structured_quote import run
 
 
 def policies(city):

@@ -4,8 +4,8 @@ Run from the project root with native Ollama and the existing seeded database.
 
 ```sh
 PYTHONPATH=src uv run python scripts/evaluate_phase9.py
-PYTHONPATH=src uv run python -m order_assistant.phase9.workflow --email purchasing@example.com "Please provide a quotation for 10 units of PS-100 and 2 units of EM-150. Delivery to Tampere."
-PYTHONPATH=src uv run python -m order_assistant.phase9.workflow "Pyydän tarjouksen tuotteista 15 kpl paineanturia. Toimitus Tampere."
+PYTHONPATH=src uv run python -m order_assistant.workflows.quotation --email purchasing@example.com "Please provide a quotation for 10 units of PS-100 and 2 units of EM-150. Delivery to Tampere."
+PYTHONPATH=src uv run python -m order_assistant.workflows.quotation "Pyydän tarjouksen tuotteista 15 kpl paineanturia. Toimitus Tampere."
 ```
 
 The existing Orchestrator delegates to Document (the renamed text intake agent).

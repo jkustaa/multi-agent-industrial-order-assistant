@@ -1,6 +1,6 @@
 """Read-only inventory tools backed by SQLite."""
 
-from order_assistant.activity import observe
+from order_assistant.observability.activity import observe
 from strands import tool
 
 from order_assistant.database.repositories.inventory import (

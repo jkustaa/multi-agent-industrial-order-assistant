@@ -1,7 +1,7 @@
 import argparse
 import json
-from order_assistant.phase9.workflow import run as previous
-from .intake import intake
+from order_assistant.workflows.quotation import run as previous
+from order_assistant.agents.document import intake
 
 
 def run(message, email="", *, delivery_context=None):

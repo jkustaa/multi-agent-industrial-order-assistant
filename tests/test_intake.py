@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from order_assistant.phase10.intake import Document, verify
+from order_assistant.agents.document import Document, verify
 
 
 def document(quantity=10, product="PS-100", city="Tampere", **extra):

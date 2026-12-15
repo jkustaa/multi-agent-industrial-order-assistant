@@ -17,7 +17,11 @@ Rakensin tätä varten kuvitteelliselle teollisuustarvikkeiden myyjälle oman
 tilaussovelluksen. Se pyörii MacBookillani paikallisesti. Kokeilin samalla,
 mitkä hommat kannattaa antaa tekoälyagenteille ja missä riittää muutama rivi Pythonia.
 
-[Katso tarjousluonnos](#sovellus-kuvina) · [Mitä mittauksissa selvisi?](#mittaustulokset)
+**Mitä kokeista selvisi?** Kahden agentin ja Pythonin yhdistelmä oli nopein
+kaikissa neljässä testitapauksessa. Sen käsittelyajan mediaani oli 13,25 s.
+Kahdeksan agenttiroolin toteutuksessa mediaani oli 92,06 s.
+
+[Mittaustulokset ja rajoitukset](#mittaustulokset) · [Agenttien työnjako](#architecture) · [Asennus](#setup-on-macos-or-linux)
 
 ## Try a quote
 
@@ -34,6 +38,17 @@ demo database. **Orders** lists committed orders and confirmation PDFs.
 > **Mistä tuo 1 952,97 € tulee?** Alennusten jälkeen tuotteet maksavat
 > 1 517,15 €. Rahti Vaasasta Tampereelle on 39 € ja arvonlisävero 396,82 €.
 > Python laskee summat sentteinä. Voit siis tarkistaa laskun itsekin.
+
+## Sovellus kuvina
+
+<img src="docs/images/quote.png" alt="Quote draft with two products, shipping and VAT" width="620">
+
+<details>
+<summary>Katso, mitä kukin agentti teki · Agent activity</summary>
+
+![Agent activity](docs/images/activity.png)
+
+</details>
 
 ## Setup on macOS or Linux
 
@@ -58,11 +73,14 @@ Intel macOS may require Rust and OpenSSL development files for cryptography.
 Start each process in a separate terminal at the project root.
 
 ```sh
-PYTHONPATH=src uv run python -m uvicorn order_assistant.api:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
+PYTHONPATH=src uv run python -m uvicorn order_assistant.api:app \
+    --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
 ```
 
 ```sh
-PYTHONPATH=src uv run streamlit run ui/quotes.py --server.address 127.0.0.1 --server.port 8501 --browser.gatherUsageStats false --theme.base light
+PYTHONPATH=src uv run streamlit run ui/quotes.py \
+    --server.address 127.0.0.1 --server.port 8501 \
+    --browser.gatherUsageStats false --theme.base light
 ```
 
 Open [the workspace](http://127.0.0.1:8501) or [API documentation](http://127.0.0.1:8000/docs).
@@ -176,14 +194,5 @@ joten seuraavaksi kokeilisin tätä pidemmillä ja vapaamuotoisemmilla viesteill
 
 Future work includes broader evaluation, authentication,
 durable review history and an optional AWS deployment.
-
-## Sovellus kuvina
-
-Ensimmäisessä kuvassa näkyy tarjous asiakkaalle. Toisesta näkee, mitkä
-agentit osallistuivat sen käsittelyyn.
-
-![Quotation breakdown](docs/images/quote.png)
-
-![Agent activity](docs/images/activity.png)
 
 <!-- demo-images -->

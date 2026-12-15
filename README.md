@@ -1,5 +1,11 @@
 # Multi-Agent Industrial Order Assistant
 
+**[Try the product catalog](https://jkustaa.github.io/multi-agent-industrial-order-assistant/)** · [Explore 36 recorded trials](https://jkustaa.github.io/multi-agent-industrial-order-assistant/benchmarks.html)
+
+Kokeile tuoteluetteloa ja lataa oma tarjouspyyntö ilman asennuksia.
+Selainversio käyttää esimerkkitietoja. Se ei lähetä tilausta tai aja agentteja.
+Live agent processing requires the local application.
+
 [Architecture and measured examples](docs/architecture.md) · [Continuous integration](docs/ci.md) · [Telemetry](docs/telemetry.md)
 
 A local quotation and order demo for Westbay Industrial Supplies Oy, a fictional

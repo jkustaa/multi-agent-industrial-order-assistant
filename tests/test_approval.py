@@ -2,12 +2,12 @@ import sqlite3
 
 import pytest
 
-from order_assistant.approval import ApprovalConflict, check_snapshot, commit_approval
+from order_assistant.services.approval import ApprovalConflict, check_snapshot, commit_approval
 
 
 @pytest.fixture
 def draft():
-    from order_assistant.phase9.costs import totals
+    from order_assistant.domain.pricing import totals
     price = dict(subtotal_cents=85405, currency="EUR")
     delivery = dict(city="Tampere", indicative_business_days=3)
     return dict(status="DRAFT_ONLY", approved=False, issues=[],

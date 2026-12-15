@@ -1,6 +1,6 @@
 """Per-request event stream. Only fixed labels and elapsed time enter the log."""
 from contextvars import ContextVar, copy_context
-from order_assistant.telemetry import record
+from order_assistant.observability.telemetry import record
 from queue import SimpleQueue
 from threading import Thread
 from time import monotonic

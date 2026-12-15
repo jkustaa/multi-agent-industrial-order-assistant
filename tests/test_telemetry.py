@@ -1,7 +1,8 @@
 import json
 from fastapi.testclient import TestClient
-from order_assistant import api, telemetry
-from order_assistant.activity import observe
+from order_assistant import api
+from order_assistant.observability import telemetry
+from order_assistant.observability.activity import observe
 
 client = TestClient(api.app, base_url="http://127.0.0.1")
 

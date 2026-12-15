@@ -3,7 +3,7 @@ from os import getenv
 
 ORDER_OLLAMA_URL = getenv("ORDER_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 
-from order_assistant.activity import observe
+from order_assistant.observability.activity import observe
 import re
 from time import perf_counter
 from typing import Literal

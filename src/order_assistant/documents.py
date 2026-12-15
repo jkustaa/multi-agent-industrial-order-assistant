@@ -105,7 +105,7 @@ def main():
     try:
         if args.quote:
             from order_assistant.rag.quotation import policies
-            from order_assistant.phase10.workflow import run
+            from order_assistant.workflows.structured_quote import run
             result=process(args.file,args.email,lambda t,e:run(t,e,delivery_context=policies))
         else:
             text,meta=read(args.file)

@@ -3,7 +3,7 @@ from os import getenv
 
 ORDER_OLLAMA_URL = getenv("ORDER_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 
-from order_assistant.activity import observe
+from order_assistant.observability.activity import observe
 import argparse
 import json
 from time import perf_counter
@@ -12,8 +12,8 @@ from strands.hooks import BeforeToolsEvent, AfterToolsEvent
 from strands.models.ollama import OllamaModel
 from order_assistant.agents.orchestrator import process_request
 from order_assistant.workflows.inventory_workflow import retrieve_inventory
-from . import domain as d
-from .costs import totals
+from order_assistant.domain import quotation as d
+from order_assistant.domain.pricing import totals
 
 ROLES = {
     "product": ("search_catalog", "Explain ambiguity. Ask for the distinguishing specification. Never choose between candidates."),

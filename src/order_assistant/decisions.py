@@ -11,9 +11,9 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 
-from order_assistant.approval import ApprovalConflict, commit_approval
+from order_assistant.services.approval import ApprovalConflict, commit_approval
 from order_assistant.database.connection import DATABASE_PATH, get_connection
-from order_assistant.phase9.domain import price
+from order_assistant.domain.quotation import price
 
 router = APIRouter()
 pending = OrderedDict()

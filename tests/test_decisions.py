@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from order_assistant import api, decisions
 from order_assistant.database.connection import initialize_database, get_connection
-from order_assistant.phase9.costs import totals
+from order_assistant.domain.pricing import totals
 
 client = TestClient(api.app, base_url="http://127.0.0.1")
 approve = dict(action="approve", confirmed=True, street="Example street 1", postal="33100")

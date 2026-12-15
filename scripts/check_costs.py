@@ -1,5 +1,5 @@
 if __package__ or not __import__("pathlib").Path(__file__).with_name("costs.py").exists():
-    from order_assistant.phase9.costs import totals
+    from order_assistant.domain.pricing import totals
 else:
     from costs import totals
 

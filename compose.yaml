@@ -1,0 +1,43 @@
+x-app: &app
+  build: .
+  image: westbay-assistant:local
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:mode=1777
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  api:
+    <<: *app
+    command: ["python", "-m", "uvicorn", "order_assistant.api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+    environment:
+      ORDER_OLLAMA_URL: http://host.docker.internal:11434
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - type: bind
+        source: ./data/runtime
+        target: /app/data/runtime
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health',timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+  ui:
+    <<: *app
+    command: ["python", "-m", "streamlit", "run", "ui/quotes.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true", "--server.fileWatcherType=none", "--browser.gatherUsageStats=false", "--theme.base=light", "--theme.primaryColor=#066D5C"]
+    environment:
+      ORDER_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["127.0.0.1:8501:8501"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health',timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6

@@ -1,4 +1,8 @@
 """Local quotation workspace for the Westbay demo."""
+from os import getenv
+
+ORDER_API_URL = getenv("ORDER_API_URL", "http://127.0.0.1:8000").rstrip("/")
+
 from html import escape
 import json
 
@@ -80,7 +84,7 @@ if st.radio("Workspace", ["Quote", "Orders"], horizontal=True, label_visibility=
     st.caption("Latest 50 confirmed orders · UTC")
     try:
         with httpx.Client(timeout=10, trust_env=False) as client:
-            response = client.get("http://127.0.0.1:8000/v1/orders")
+            response = client.get(ORDER_API_URL + "/v1/orders")
             response.raise_for_status()
             orders = response.json()
     except httpx.HTTPError:
@@ -140,7 +144,7 @@ if "draft" not in state:
                 progress.info("Starting the quote…")
                 result = {}
                 with httpx.Client(timeout=600, trust_env=False) as client:
-                    with client.stream("POST", "http://127.0.0.1:8000/v1/quotations/stream",
+                    with client.stream("POST", ORDER_API_URL + "/v1/quotations/stream",
                                        json={"message": state.message, "email": state.email}) as response:
                         if response.is_success:
                             for line in response.iter_lines():
@@ -235,7 +239,7 @@ if state.get("receipt"):
 def decide(payload):
     try:
         with httpx.Client(timeout=15, trust_env=False) as client:
-            response = client.post(f"http://127.0.0.1:8000/v1/decisions/{key}", json=payload)
+            response = client.post(ORDER_API_URL + f"/v1/decisions/{key}", json=payload)
     except httpx.HTTPError:
         st.error("Decision unconfirmed. Check saved orders before submitting again.")
         st.stop()

@@ -1,5 +1,9 @@
 """Inventory agent using a local language model and a read-only tool."""
 
+from os import getenv
+
+ORDER_OLLAMA_URL = getenv("ORDER_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+
 import time
 
 from strands import Agent
@@ -8,7 +12,7 @@ from strands.models.ollama import OllamaModel
 from order_assistant.tools.inventory_tools import get_product_stock
 
 
-OLLAMA_HOST = "http://127.0.0.1:11434"
+OLLAMA_HOST = ORDER_OLLAMA_URL
 MODEL_ID = "qwen2.5:3b"
 
 

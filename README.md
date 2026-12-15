@@ -1,5 +1,7 @@
 # Multi-Agent Industrial Order Assistant
 
+[Architecture and measured examples](docs/architecture.md) · [Continuous integration](docs/ci.md) · [Telemetry](docs/telemetry.md)
+
 A local quotation and order demo for Westbay Industrial Supplies Oy, a fictional
 Finnish supplier. Enter a Finnish or English request, review the extracted items,
 watch agent and tool events, then explicitly confirm or reject the draft.
@@ -100,3 +102,9 @@ Model responses may vary. CPU inference can take several minutes.
 
 Future work includes controlled architecture comparisons, authentication,
 durable review history and an optional AWS deployment.
+
+![Quotation breakdown](docs/images/quote.png)
+
+![Agent activity](docs/images/activity.png)
+
+<!-- demo-images -->

@@ -261,6 +261,11 @@ delivery = draft.get("delivery") or {}
 total = draft.get("totals")
 st.title("Decision receipt" if state.get("receipt") else "Quote draft")
 st.caption(state.email)
+provider = (draft.get("audit") or {}).get("provider")
+if provider == "bedrock-stub":
+    st.info("QA demo · Simulated Amazon Bedrock responses. No cloud inference.")
+elif provider == "bedrock":
+    st.caption("QA model provider · Amazon Bedrock")
 if draft["status"] == "REVIEW_REQUIRED":
     st.warning("Review required. Check the request before continuing.")
     for issue in draft["issues"]:

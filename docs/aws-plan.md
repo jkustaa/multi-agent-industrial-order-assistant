@@ -1,17 +1,49 @@
-# Optional Amazon Bedrock experiment after v1.0.0
+# Amazon Bedrock for quotation QA
 
-**Status** — Design only. No AWS resources, credentials or paid calls are required for v1.0.0.
+This integration is local work after v1.0.0. The offline demo exercises the real
+[Strands BedrockModel](https://strandsagents.com/docs/api/python/strands.models.bedrock/index)
+and Boto3 client. [Botocore Stubber](https://botocore.amazonaws.com/v1/documentation/api/latest/reference/stubber.html)
+returns scripted responses before HTTP transport. No hosted inference was run.
 
-## Question
+## Local modes
 
-Can a hosted model handle the quality assurance role reliably enough to justify its latency and cost? Start with one role so changes in extraction, retrieval and stock do not obscure the comparison. The first experiment measures tool use and response handling. It cannot establish independent reasoning quality because Python already computes the audit verdict.
+| API environment | QA | Other roles |
+| --- | --- | --- |
+| Unset or `ORDER_QA_PROVIDER=ollama` | Local Ollama | Local Ollama |
+| `ORDER_QA_PROVIDER=bedrock-stub` | Strands and simulated Converse | Local Ollama |
 
-## First implementation
+Start the API with the chosen setting before opening Streamlit. Compose passes
+only the QA selector and local Ollama URL to the API. Use a fresh demo database
+for order confirmations. The simulated provider is labelled in the draft and
+its audit metadata. To return to Ollama, unset the selector and restart the API.
 
-1. Keep Ollama as the default. Add an explicit provider choice for the quality assurance role in `workflows/quotation.py`. Use the [Strands BedrockModel provider](https://strandsagents.com/docs/api/python/strands.models.bedrock/index) only when selected. Keep document extraction local because its JSON schema handling currently depends on Ollama.
-2. Run an isolated test with fixed synthetic audit fixtures. Send only the role instructions, tool schema and approved synthetic audit fields. Keep source documents, contact details, decision keys, SQLite and embeddings local. Validate the tool call and response in Python. A provider failure must block approval.
-3. Test provider selection, timeout, denied access and invalid tool calls offline with a fake provider. Verify the default path works without AWS credentials and makes no AWS requests.
-4. Before any paid run, agree on the region, model, input fields, maximum calls, token limits and spending limit. Use temporary credentials and restrict IAM permissions to the selected model and required inference operations. Check [AWS Converse permissions](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html) for streaming versus non-streaming calls. Stop on errors or when the agreed budget would be exceeded.
-5. Replay identical clear and review-required fixtures across providers. Record model IDs, region, sample size, median latency, tool-call validity, false approvals, token counts and estimated cost per audited draft. Record no prompt bodies. Report any model differences alongside timing results.
+Run the SDK-only and workflow checks without network access after setup.
 
-A false approval disqualifies the configuration. The operator and the local transaction remain responsible for order approval and reservation. Hosting the API on AWS would be a separate project decision requiring authentication and durable shared decision state.
+```sh
+PYTHONPATH=src uv run --locked python -m pytest -q tests/test_bedrock_qa.py tests/test_quotation.py -k bedrock
+```
+
+## Request boundary
+
+1. Python computes the audit once. The agent receives a fixed instruction and
+   the schema of a single read-only tool, `check_draft`.
+2. The first Converse response asks for that tool with no arguments. Strands
+   checks the call. The tool exposes only `audit_status` and `issue_count`.
+   The full issues, customer, order lines, documents and decision ID stay local.
+3. The second response supplies CHECKED or REVIEW. The stub derives this from
+   the Python verdict. Its model ID, token counts and timing are synthetic.
+   This checks integration plumbing and cannot measure model quality.
+4. Python retains the original issues. A model cannot clear them or commit an
+   order. An invalid provider or exception fails the workflow before a usable
+   decision is created. Human confirmation and SQLite revalidation still apply.
+
+## Hosted adapter is disabled
+
+The native `bedrock` branch requires a separate explicit cost opt-in,
+`ORDER_ALLOW_PAID_AWS=yes`, plus `ORDER_BEDROCK_REGION` and `ORDER_BEDROCK_MODEL`.
+Leave all three unset for local use. No credentials are bundled. A real request
+could incur charges and would require temporary credentials, an approved
+tool-capable model and appropriate [Converse permissions](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html).
+The hosted constructor was tested with a mock only. IAM, regional availability,
+live responses, costs and latency remain unverified. Keep the existing benchmark
+on its original Ollama configuration.

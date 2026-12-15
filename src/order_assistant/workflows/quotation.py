@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from os import getenv
 from time import perf_counter
 
 from strands import Agent, tool
@@ -40,10 +41,21 @@ ROLES = {
 
 
 def specialist(role, action, trace):
-    return observe(role, execute_specialist, role, action, trace)
+    provider = getenv("ORDER_QA_PROVIDER", "ollama")
+    if role != "quality_assurance" or provider == "ollama":
+        return observe(role, execute_specialist, role, action, trace)
+
+    from order_assistant.agents.bedrock_qa import qa_model, summary
+
+    audit = action()
+    safe = summary(audit)
+    with qa_model(provider, safe["audit_status"]) as model:
+        observe(role, execute_specialist, role, lambda: safe, trace, model=model)
+    trace[-1]["provider"] = provider
+    return audit
 
 
-def execute_specialist(role, action, trace):
+def execute_specialist(role, action, trace, *, model=None):
     name, task = ROLES[role]
     captured = []
     attempts = []
@@ -64,7 +76,8 @@ def execute_specialist(role, action, trace):
         name=role + "_agent",
         tools=[read_bound_data],
         callback_handler=None,
-        model=OllamaModel(
+        model=model
+        or OllamaModel(
             host=ORDER_OLLAMA_URL,
             model_id="qwen2.5:3b",
             temperature=0.0,
@@ -207,6 +220,8 @@ def run(
             trace,
         )
 
+        if trace and trace[-1].get("provider"):
+            audit["provider"] = trace[-1]["provider"]
         out["audit"] = audit
         out["issues"] = list(audit["issues"])
         if require_qa_advisory and trace[-1]["advisory"].strip().upper().rstrip(".") != "CHECKED":

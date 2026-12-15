@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added optional Amazon Bedrock QA with an offline Converse simulation and a disabled-by-default hosted adapter. The local demo requires no AWS account.
+
 ## 1.0.0 - 2026-12-15
 
 [Release overview](release-notes.md)

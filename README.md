@@ -14,6 +14,8 @@ A local quotation and order demo for Westbay Industrial Supplies Oy, a fictional
 Finnish supplier. Enter a Finnish or English request, review the extracted items,
 watch agent and tool events, then explicitly confirm or reject the draft.
 The demo uses Python 3.12, Strands Agents, Ollama, SQLite, FastAPI and Streamlit.
+The optional [Amazon Bedrock integration](#amazon-bedrock-qa) uses the AWS SDK
+with simulated responses for local testing. No AWS account or paid service is required.
 
 ## Browser demo and local application
 
@@ -171,11 +173,61 @@ All 36 trials passed application checks, including six that used source-based re
 
 See the [v1.0.0 release notes](release-notes.md), [changelog](CHANGELOG.md) and [local verification results](docs/release-verification-v1.0.0.md).
 
+## Amazon Bedrock QA
+
+**Tested locally with the AWS SDK and simulated Bedrock responses.** This
+feature is on `main` after v1.0.0. Ollama remains the default for all roles.
+Selecting `bedrock-stub` changes only the quality assurance (QA) agent.
+
+AWS-kokeilussa vain laadunvarmistusagentin malliyhteys vaihtuu.
+Paikallinen testi käyttää oikeaa AWS SDK:ta ja ennalta määriteltyjä vastauksia.
+Testi ei vaadi AWS-tiliä, tunnuksia tai maksullisia pilvipalveluita.
+Se ei mittaa pilvimallin laatua eikä nopeutta.
+
+### How it works
+
+1. Python checks the draft locally. The [QA adapter](src/order_assistant/agents/bedrock_qa.py)
+   connects Strands `BedrockModel` to a Boto3 Bedrock Runtime client.
+2. Botocore `Stubber` intercepts two `Converse` calls before HTTP transport.
+   The first scripted response requests the read-only `check_draft` tool.
+   Its result contains only `audit_status` and `issue_count`. Customer details,
+   source documents and individual issues stay local.
+3. The second scripted response returns `CHECKED` or `REVIEW` based on the
+   Python verdict. The [workflow](src/order_assistant/workflows/quotation.py)
+   retains the original issues. Only explicit human confirmation followed
+   by a successful stock and price recheck can commit an order.
+
+### Reproduce the local checks
+
+After `uv sync --locked`, run the [SDK tests](tests/test_bedrock_qa.py) without
+Ollama or AWS. The tests block the SDK's HTTP transport and inspect both
+requests for private test data.
+
+```sh
+PYTHONPATH=src uv run --locked python -m pytest -q tests/test_bedrock_qa.py
+```
+
+For the full workflow, complete the [local setup](#setup-on-macos-or-linux)
+with Ollama, a seeded database and a matching RAG index. Here `--live` runs
+the other roles and embeddings locally. Bedrock responses remain simulated.
+
+```sh
+ORDER_QA_PROVIDER=bedrock-stub PYTHONPATH=src uv run --locked python -m pytest -q tests/test_quotation.py -k live --live
+```
+
+On an Intel-based Mac, the Finnish email test returned an unapproved
+**EUR 1,952.97** draft with two delivery citations. Separate offline tests
+verified that a stock shortage requires review and that simulated timeouts
+and permission errors prevent approval.
+
+For Streamlit, set `ORDER_QA_PROVIDER=bedrock-stub` in the API environment
+before starting Uvicorn. The draft identifies the simulation. The hosted
+adapter is disabled by default and was only tested with a mock. No requests
+were sent to AWS and no cloud charges were incurred during these tests.
+See [configuration and limits](docs/aws-plan.md).
+
 ## Roadmap
 
-The [AWS experiment plan](docs/aws-plan.md) proposes comparing Amazon Bedrock
-with Ollama for the quality assurance role using synthetic data. Version 1.0.0
-runs locally and requires no AWS account. Further work includes broader
-evaluation, authentication and durable review history.
+Further work includes broader evaluation, authentication and durable review history.
 
 <!-- demo-images -->

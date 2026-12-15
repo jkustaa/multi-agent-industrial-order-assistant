@@ -68,3 +68,18 @@ def test_approval_conflict_preserves_draft(monkeypatch):
     assert "private" not in app.error[0].value
     assert app.session_state["draft"]["decision_id"] == "pending"
     assert "receipt" not in app.session_state
+
+
+def test_offline_bedrock_is_labelled():
+    app = AppTest.from_file(str(UI))
+    app.session_state["draft"] = dict(
+        status="REVIEW_REQUIRED",
+        audit={"provider": "bedrock-stub"},
+        inventory=[],
+        products=[],
+        issues=[],
+        seconds=1,
+    )
+    app.run()
+    assert not app.exception
+    assert any("Simulated Amazon Bedrock" in item.value for item in app.info)

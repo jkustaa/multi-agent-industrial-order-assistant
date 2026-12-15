@@ -45,6 +45,8 @@ def catalog(tmp_path, monkeypatch):
 
 @pytest.fixture
 def workflow_without_model(catalog, monkeypatch):
+    real_specialist = specialists.specialist
+
     def invoke_tool(role, action, trace):
         result = action()
         trace.append(
@@ -71,7 +73,14 @@ def workflow_without_model(catalog, monkeypatch):
     monkeypatch.setattr(specialists, "specialist", invoke_tool)
     monkeypatch.setattr(specialists, "retrieve_inventory", inventory)
 
-    def quote(lines, email=EMAIL):
+    def quote(lines, email=EMAIL, *, bedrock=False):
+        def dispatch(role, action, trace):
+            if bedrock and role == "quality_assurance":
+                return real_specialist(role, action, trace)
+            return invoke_tool(role, action, trace)
+
+        if bedrock:
+            monkeypatch.setattr(specialists, "specialist", dispatch)
         text = "Please quote " + " and ".join(f"{n} units of {sku}" for sku, n in lines)
         text += " for delivery to Tampere."
 
@@ -199,3 +208,27 @@ def test_failure_discards_partial_data_and_exception_text():
     assert result["failed"] and not result["approved"]
     assert result["status"] == "REVIEW_REQUIRED"
     assert "private" not in str(result)
+
+
+@pytest.mark.parametrize("failure", [None, TimeoutError, PermissionError])
+def test_bedrock_workflow(workflow_without_model, monkeypatch, failure):
+    from order_assistant.agents import bedrock_qa
+
+    quote = workflow_without_model
+    monkeypatch.setenv("ORDER_QA_PROVIDER", "bedrock-stub")
+    if failure:
+
+        def fail(*args):
+            raise failure("private provider error")
+
+        monkeypatch.setattr(bedrock_qa, "qa_model", fail)
+    result = quote([("PS-100", 10), ("EM-150", 2)], bedrock=True)
+    assert result["approved"] is False
+    if failure:
+        assert result["failed"] and result["status"] == "REVIEW_REQUIRED"
+        assert "private" not in str(result)
+    else:
+        assert result["audit"]["provider"] == "bedrock-stub"
+        assert result["status"] == "DRAFT_ONLY"
+        assert result["totals"]["total_incl_vat_cents"] == 195297
+        assert quote([("PS-100", 99)], bedrock=True)["status"] == "REVIEW_REQUIRED"

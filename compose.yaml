@@ -13,6 +13,7 @@ services:
     <<: *app
     command: ["python", "-m", "uvicorn", "order_assistant.api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
     environment:
+      ORDER_QA_PROVIDER: ${ORDER_QA_PROVIDER:-ollama}
       ORDER_OLLAMA_URL: http://host.docker.internal:11434
     ports: ["127.0.0.1:8000:8000"]
     volumes:

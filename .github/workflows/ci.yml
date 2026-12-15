@@ -1,0 +1,27 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install uv and Python
+        run: |
+          python3 -m pip install --user uv==0.13.15
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/uv" python install 3.12
+      - run: uv sync --locked --python 3.12
+      - run: uv run --locked ruff check src scripts tests ui
+      - run: uv run --locked ruff format --check src scripts tests ui
+      - name: Run offline tests
+        env:
+          PYTHONPATH: src
+        run: uv run --locked python -m pytest -q -rs tests
+      - run: docker compose config --quiet
+      - run: docker compose build api

@@ -17,3 +17,14 @@ orders.total_cents stores discounted goods. deliveries.delivery_cost_cents store
 net freight. audit_events.details contains the VAT and gross total snapshot.
 Reservation reduces available stock and leaves quantity_on_hand unchanged.
 The downloaded quote JSON describes the original draft. Rejections are transient.
+
+## Recovering a closed draft
+
+After expiry, eviction, a restart or a completed decision, the API returns
+HTTP 409 for the missing key. If **Edit request** or **Reject draft** receives
+this response, Streamlit offers **Return to request** and keeps the original
+message. This clears only the local draft. It cannot cancel an existing order.
+
+If approval timed out or its outcome is unclear, check **Orders** before
+submitting another quote. An approval conflict can also mean that prices or
+stock changed. A failed approval never triggers an automatic retry.

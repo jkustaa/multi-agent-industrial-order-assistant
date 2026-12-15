@@ -1,18 +1,26 @@
 # From request to reserved order
 
-The orchestrator delegates extraction through Strands. Python controls
-subsequent specialist calls and the final write boundary.
+Both quotation endpoints in `api.py` call `workflows/structured_quote.py`.
+This wrapper passes `agents.document.intake` into `workflows/quotation.run`.
+Inside intake, a Strands router delegates to the document agent through
+`ask_order_intake_agent`. Python checks the result against the request,
+then controls the specialist calls and the final write boundary.
+
+The eight roles describe responsibilities. The inventory agent can run once
+per SKU, and unresolved products skip inventory and pricing. The older
+`agents/orchestrator.py` path runs when no structured intake function is
+supplied, for example when running `workflows/quotation.py` directly.
 
 | Role | Code under src/order_assistant | Responsibility |
 |---|---|---|
-| Orchestrator | agents/orchestrator.py | Delegate intake |
+| Orchestrator | agents/document.py (intake) | Delegate intake |
 | Document | agents/document.py | Extract fields for verification |
 | Product | database/repositories/products.py | Resolve multilingual aliases |
-| Customer | workflows/quotation.py | Match the supplied contact |
+| Customer | domain/quotation.py | Match the supplied contact |
 | Inventory | workflows/inventory_workflow.py | Capture original tool results per SKU |
-| Pricing | domain/pricing.py | Calculate amounts deterministically |
+| Pricing | domain/quotation.py and domain/pricing.py | Calculate line discounts, freight and VAT in Python |
 | Delivery | rag/quotation.py | Retrieve shipping policy evidence |
-| Quality assurance | workflows/quotation.py | Check the assembled draft |
+| Quality assurance | domain/quotation.py and workflows/quotation.py | Check the assembled draft |
 
 ## The write boundary
 

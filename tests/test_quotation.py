@@ -185,3 +185,17 @@ def test_historical_price_does_not_block_current_quote(catalog):
         db.execute("INSERT INTO prices VALUES (1, 1, 'EUR', 1, '2010-01-01', '2011-01-01')")
     result = domain.price([{"sku": "PS-100", "requested": 1}], None)
     assert result["lines"][0]["unit_cents"] == 8990
+
+
+def test_failure_discards_partial_data_and_exception_text():
+    def intake(message):
+        return [], "Tampere", {"document": message}
+
+    def dispatch(role, action, trace):
+        trace.append({"advisory": "private model output"})
+        raise ValueError("private exception")
+
+    result = specialists.run("private message", structured_intake=intake, dispatch=dispatch)
+    assert result["failed"] and not result["approved"]
+    assert result["status"] == "REVIEW_REQUIRED"
+    assert "private" not in str(result)

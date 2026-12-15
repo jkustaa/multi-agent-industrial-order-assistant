@@ -213,9 +213,17 @@ def run(
             out["issues"].append("Review QA advisory")
         if not out["issues"]:
             out["status"] = "DRAFT_ONLY"
-    except Exception as exc:
-        out["issues"].append(f"{type(exc).__name__}: {exc}")
-        out["failed"] = True
+    except Exception:
+        # CLI callers serialize this result. Discard partial customer data and model output.
+        out = dict(
+            status="REVIEW_REQUIRED",
+            approved=False,
+            failed=True,
+            trace=[],
+            inventory=[],
+            pricing=None,
+            issues=["Quotation processing failed"],
+        )
     out["seconds"] = round(perf_counter() - start, 2)
     return out
 

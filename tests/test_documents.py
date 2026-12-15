@@ -53,3 +53,17 @@ def test_sender_mismatch_stops_before_workflow():
     with pytest.raises(ValueError, match="Sender differs"):
         process(EXAMPLES / "request.eml", "wrong@example.com", runner)
     runner.assert_not_called()
+
+
+def test_failed_quote_omits_sender_metadata():
+    failed = {"failed": True, "approved": False}
+    result = process(EXAMPLES / "request.eml", "purchasing@example.com", lambda *_: failed.copy())
+    assert result == failed
+
+
+def test_cli_error_omits_file_path(monkeypatch, capsys, tmp_path):
+    from order_assistant import documents
+
+    monkeypatch.setattr("sys.argv", ["documents", str(tmp_path / "private-name.txt")])
+    assert documents.main() == 1
+    assert "private-name" not in capsys.readouterr().out

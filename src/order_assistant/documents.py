@@ -101,6 +101,8 @@ def process(path, email, runner):
     if meta.get("sender_claim", "").casefold() != email.casefold() and "sender_claim" in meta:
         raise ValueError("Sender differs from operator-supplied customer")
     draft = runner(text, email)
+    if draft.get("failed"):
+        return draft
     draft["document_source"] = meta
     delivery = draft.get("delivery", {})
     amounts = draft.get("totals") or {}
@@ -133,12 +135,12 @@ def main():
         else:
             text, meta = read(args.file)
             result = dict(text=text, source=meta)
-    except Exception as exc:
+    except Exception:
         result = dict(
             status="REVIEW_REQUIRED",
             approved=False,
             failed=True,
-            issues=[f"{type(exc).__name__}: {exc}"],
+            issues=["Document processing failed. Check the file and sender."],
         )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return int(result.get("failed", False))

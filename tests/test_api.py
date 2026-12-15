@@ -1,3 +1,6 @@
+import tomllib
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -63,3 +66,9 @@ def test_failure_releases_worker(monkeypatch, result):
     monkeypatch.setattr(api, "run", lambda *a, **kw: result)
     assert client.post(url, json=body).status_code == 503
     assert not api.busy.locked()
+
+
+def test_openapi_version_matches_project():
+    config = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    project = tomllib.loads(config.read_text(encoding="utf-8"))["project"]
+    assert api.app.openapi()["info"]["version"] == project["version"]

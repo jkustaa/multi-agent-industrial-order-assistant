@@ -59,3 +59,16 @@ def test_conflict(case, sql):
 @pytest.mark.parametrize("change", [{"price": 1}, {"postal": "abc"}, {"confirmed": False}])
 def test_invalid(case, change):
     assert client.post(case[1], json=approve | change).status_code in (409, 422)
+
+
+@pytest.mark.parametrize("action", [approve, {"action": "reject"}])
+def test_expired_decision_cannot_change_stock(case, monkeypatch, action):
+    from order_assistant import decisions
+
+    path, url = case
+    created = decisions.pending[url.rsplit("/", 1)[1]][0]
+    monkeypatch.setattr(decisions, "monotonic", lambda: created + 1801)
+    assert client.post(url, json=action).status_code == 409
+    with get_connection(path) as db:
+        assert db.execute("SELECT count(*) FROM orders").fetchone()[0] == 0
+        assert db.execute("SELECT quantity_reserved FROM inventory").fetchone()[0] == 0

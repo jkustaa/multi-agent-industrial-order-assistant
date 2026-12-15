@@ -2,9 +2,11 @@
 
 **[Try the product catalog](https://jkustaa.github.io/multi-agent-industrial-order-assistant/)** · [Explore 36 recorded trials](https://jkustaa.github.io/multi-agent-industrial-order-assistant/benchmarks.html)
 
-Kokeile tuoteluetteloa ja lataa oma tarjouspyyntö ilman asennuksia.
+Valitse tuotteet, kokeile noutoa Vaasasta tai toimitusta ja katso hinta veroineen.
+Voit ladata tarjouspyynnön ilman asennuksia.
 Selainversio käyttää esimerkkitietoja. Se ei lähetä tilausta tai aja agentteja.
-Live agent processing requires the local application.
+The browser demo estimates prices and delivery times using sample data.
+Stock checks, agent processing and order confirmation require the local application.
 
 [Architecture and measured examples](docs/architecture.md) · [Continuous integration](docs/ci.md) · [Telemetry](docs/telemetry.md)
 
@@ -12,6 +14,19 @@ A local quotation and order demo for Westbay Industrial Supplies Oy, a fictional
 Finnish supplier. Enter a Finnish or English request, review the extracted items,
 watch agent and tool events, then explicitly confirm or reject the draft.
 The demo uses Python 3.12, Strands Agents, Ollama, SQLite, FastAPI and Streamlit.
+
+## Browser demo and local application
+
+| Feature | Browser demo | Local application |
+| --- | --- | --- |
+| Catalog and request builder | Sample catalog | Seeded catalog |
+| Pricing | Estimate with sample discount option | Customer pricing and stock checks in SQLite |
+| Fulfilment | Delivery estimate or pickup in Vaasa | Standard delivery to Vaasa, Tampere or Turku |
+| Agents and policy citations | No | Local Ollama and RAG |
+| Order approval and stock reservation | No | Explicit operator confirmation |
+
+Selainversiossa voit kokeilla noutoa Vaasasta. Paikallinen sovellus käsittelee
+toimitukset, joten valitse toimitus, jos haluat kokeilla samaa pyyntöä agenteilla.
 
 ## Try a quote
 
@@ -154,9 +169,13 @@ All 36 trials passed application checks, including six that used source-based re
 
 [Results, limitations and trial data](docs/benchmark-results.md)
 
+See the [v1.0.0 release notes](release-notes.md), [changelog](CHANGELOG.md) and [local verification results](docs/release-verification-v1.0.0.md).
+
 ## Roadmap
 
-Future work includes broader evaluation, authentication,
-durable review history and an optional AWS deployment.
+The [AWS experiment plan](docs/aws-plan.md) proposes comparing Amazon Bedrock
+with Ollama for the quality assurance role using synthetic data. Version 1.0.0
+runs locally and requires no AWS account. Further work includes broader
+evaluation, authentication and durable review history.
 
 <!-- demo-images -->

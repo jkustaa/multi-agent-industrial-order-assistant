@@ -326,6 +326,16 @@ if not key:
     st.warning("Restart FastAPI and create a fresh draft to enable decisions.")
 if state.get("receipt"):
     receipt = state.receipt
+    if receipt["status"] == "CLOSED":
+        st.warning(
+            "This draft is closed or expired. If you tried to approve it, "
+            "check Orders before creating another quote."
+        )
+        if st.button("Return to request"):
+            del state.receipt
+            del state.draft
+            st.rerun()
+        st.stop()
     if receipt["status"] == "COMMITTED":
         st.success("Order saved · " + receipt["order_number"])
     else:
@@ -346,11 +356,16 @@ def decide(payload):
     except httpx.HTTPError:
         st.error("Decision unconfirmed. Check saved orders before submitting again.")
         st.stop()
+    # A missing key may also mean an approval succeeded but its response was lost.
+    if response.status_code == 409 and payload["action"] == "reject":
+        state.receipt = {"status": "CLOSED"}
+        st.rerun()
     if response.status_code != 200:
         st.error(
             "Check the street and five-digit postal code."
             if response.status_code == 422
-            else response.json().get("detail", "Decision failed.")
+            else "Decision unconfirmed. Check Orders before retrying. "
+            "Use Edit request to review the request."
         )
         st.stop()
     return response.json()

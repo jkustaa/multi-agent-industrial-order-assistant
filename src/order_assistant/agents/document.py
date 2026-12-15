@@ -150,8 +150,8 @@ def intake(text):
         try:
             doc = observe("document", extract, text)
         except Exception as exc:
-            errors.append(f"{type(exc).__name__}: {exc}")
-            raise
+            errors.append(type(exc).__name__)
+            raise RuntimeError("Document extraction failed") from None
         documents.append(doc)
         return doc.model_dump_json()
 
@@ -175,8 +175,8 @@ def intake(text):
     doc, method = reconcile(text, documents[0])
     try:
         lines, city = verify(text, doc)
-    except ValueError as exc:
-        raise ValueError(f"Source verification: {exc}; extracted={doc.model_dump_json()}") from exc
+    except ValueError:
+        raise ValueError("Source verification failed") from None
     return (
         lines,
         city,

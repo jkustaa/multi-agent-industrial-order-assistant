@@ -8,19 +8,16 @@ on:
       - '.github/workflows/pages.yml'
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: westbay-pages
   cancel-in-progress: false
 jobs:
-  publish:
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -31,8 +28,38 @@ jobs:
           cp site/index.html site/benchmarks.html public/
           grep -q 'benchmarks.html' public/index.html
           grep -q 'index.html' public/benchmarks.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
+        id: upload
         with:
           path: public
-      - uses: actions/deploy-pages@v4
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait for this run's Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts"
+          for delay in 1 2 4 8 16 0; do
+            if gh api "$endpoint" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | grep -Fxq "$ARTIFACT_ID"; then
+              exit 0
+            fi
+            sleep "$delay"
+          done
+          echo "::error::Pages artifact $ARTIFACT_ID unavailable for run $GITHUB_RUN_ID"
+          exit 1
+      - uses: actions/deploy-pages@v5
         id: deployment

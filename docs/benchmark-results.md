@@ -47,7 +47,7 @@ and QA use agents while Python performs lookups and calculations. The single
 agent invoked one composite tool. The eight-role system used narrower tools.
 Tool request counts therefore measure delegation granularity as well as work.
 
-MacBook Air, 8 GB RAM, macOS, CPU inference, native Ollama, Qwen2.5 3B,
+Intel-based Mac, 8 GB RAM, macOS, CPU inference, native Ollama, Qwen2.5 3B,
 qwen3-embedding:0.6b, Python 3.12 and Strands Agents 1.69.0. Three rounds
 rotated the starting strategy. Workers were isolated but shared the model
 server. Timing excludes process startup and imports. Worker RSS excludes

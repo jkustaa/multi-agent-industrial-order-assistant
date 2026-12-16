@@ -2,9 +2,6 @@
 
 **[Try the product catalog](https://jkustaa.github.io/multi-agent-industrial-order-assistant/)** · [Explore 36 recorded trials](https://jkustaa.github.io/multi-agent-industrial-order-assistant/benchmarks.html)
 
-Valitse tuotteet, kokeile noutoa Vaasasta tai toimitusta ja katso hinta veroineen.
-Voit ladata tarjouspyynnön ilman asennuksia.
-Selainversio käyttää esimerkkitietoja. Se ei lähetä tilausta tai aja agentteja.
 The browser demo estimates prices and delivery times using sample data.
 Stock checks, agent processing and order confirmation require the local application.
 
@@ -27,9 +24,6 @@ with simulated responses for local testing. No AWS account or paid service is re
 | Agents and policy citations | No | Local Ollama and RAG |
 | Order approval and stock reservation | No | Explicit operator confirmation |
 
-Selainversiossa voit kokeilla noutoa Vaasasta. Paikallinen sovellus käsittelee
-toimitukset, joten valitse toimitus, jos haluat kokeilla samaa pyyntöä agenteilla.
-
 ## Try a quote
 
 Use `purchasing@example.com` with the seeded catalog.
@@ -42,16 +36,12 @@ Open **Agent activity** to inspect tool calls. Download the draft PDF or
 reject the draft. Approving a customer order reserves real units in the local
 demo database. **Orders** lists committed orders and confirmation PDFs.
 
-> **Mistä tuo 1 952,97 € tulee?** Alennusten jälkeen tuotteet maksavat
-> 1 517,15 €. Rahti Vaasasta Tampereelle on 39 € ja arvonlisävero 396,82 €.
-> Python laskee summat sentteinä. Voit siis tarkistaa laskun itsekin.
-
-## Sovellus kuvina
+## Application views
 
 <img src="docs/images/quote.png" alt="Quote draft with two products, shipping and VAT" width="620">
 
 <details>
-<summary>Katso, mitä kukin agentti teki · Agent activity</summary>
+<summary>Agent activity</summary>
 
 ![Agent activity](docs/images/activity.png)
 
@@ -121,27 +111,6 @@ QA checks consistency. A single API worker handles one quotation at a time.
 [Activity](docs/activity.md) describes the NDJSON stream.
 [Decisions](docs/decisions.md) explains transaction boundaries.
 
-<details>
-<summary><strong>Suomeksi · Kuka tekee mitä ja missä kohtaa ihminen päättää?</strong></summary>
-
-Yksi agentti ohjaa viestin dokumenttiagentille, joka poimii siitä tuotteet,
-määrät ja toimituspaikan. Sen jälkeen Python määrää, missä järjestyksessä
-muut agentit pääsevät töihin. Jokaisella on käytössään oma rajattu työkalunsa.
-
-Jos viestissä lukee vain ”paineanturi”, tuoteluettelosta voi löytyä monta
-sopivaa vaihtoehtoa. Silloin käyttäjä näkee, että tuotetta pitää tarkentaa.
-Tuotekoodilla `PS-100` päästään suoraan oikeaan tuotteeseen.
-
-Toimitusehtoja varten sovellus hakee yrityksen ohjeista asiaan liittyvät
-kohdat. Tätä kutsutaan RAGiksi. Käyttäjä näkee myös tekstin, josta tieto löytyi.
-
-Tarjouksen teko ei vielä varaa tavaraa. Kun asiakas on hyväksynyt tarjouksen,
-käyttäjä vahvistaa tilauksen. Sovellus tarkistaa saatavuuden uudelleen ja
-tallentaa tilauksen sekä varauksen samalla kertaa. Jos jompikumpi vaihe
-epäonnistuu, molemmat muutokset perutaan.
-
-</details>
-
 ## Verification
 
 ```sh
@@ -151,6 +120,7 @@ PYTHONPATH=src uv run python -m pytest -q tests/test_quotation.py -k live --live
 
 The first command skips the model test. The second requires both models,
 a populated database, a matching index and sufficient stock.
+
 See [observations and limitations](docs/evaluations.md).
 
 ## Scope and limits
@@ -171,6 +141,8 @@ All 36 trials passed application checks, including six that used source-based re
 
 [Results, limitations and trial data](docs/benchmark-results.md)
 
+Median times were 18.88 s for one agent, 13.25 s for two agents with Python and 92.06 s for eight roles. Each workflow passed 12 checks across four cases. The sample is too small to generalize to unrestricted email.
+
 See the [v1.1.0 release notes](release-notes.md), [changelog](CHANGELOG.md) and [v1.0.0 verification results](docs/release-verification-v1.0.0.md).
 
 ## Amazon Bedrock QA
@@ -179,10 +151,6 @@ See the [v1.1.0 release notes](release-notes.md), [changelog](CHANGELOG.md) and 
 feature is available from v1.1.0. Ollama remains the default for all roles.
 Selecting `bedrock-stub` changes only the quality assurance (QA) agent.
 
-AWS-kokeilussa vain laadunvarmistusagentin malliyhteys vaihtuu.
-Paikallinen testi käyttää oikeaa AWS SDK:ta ja ennalta määriteltyjä vastauksia.
-Testi ei vaadi AWS-tiliä, tunnuksia tai maksullisia pilvipalveluita.
-Se ei mittaa pilvimallin laatua eikä nopeutta.
 
 ### How it works
 
@@ -225,9 +193,3 @@ before starting Uvicorn. The draft identifies the simulation. The hosted
 adapter is disabled by default and was only tested with a mock. No requests
 were sent to AWS and no cloud charges were incurred during these tests.
 See [configuration and limits](docs/aws-plan.md).
-
-## Roadmap
-
-Further work includes broader evaluation, authentication and durable review history.
-
-<!-- demo-images -->

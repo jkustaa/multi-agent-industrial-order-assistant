@@ -58,3 +58,16 @@ logs/
 .idea/
 .vscode/
 /data/runtime/knowledge11.sqlite3*
+
+# Local workspace and private notes
+.vscode/
+*.code-workspace
+AGENTS.md
+LEARNING_GUIDE.md
+INTERVIEW*.md
+PORTFOLIO*.md
+learning-log.md
+private/
+*.pdf
+*.pem
+*.key

@@ -1236,3 +1236,7 @@ The observed difference was approximately 67.4%.
 - The observed difference cannot be attributed
   exclusively to containerization.
 
+
+## Container startup observations
+
+A failed import of approval.py exposed a source permission issue. Normalized permissions and a non-root build-time import check addressed it. One streamed run returned EUR 1,952.97 in approximately 335 seconds. A single run cannot isolate container overhead.

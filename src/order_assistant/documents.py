@@ -88,7 +88,7 @@ def read(path):
     if not 1 <= len(text) <= 800:
         raise ValueError("Expected 1-800 normalized characters")
     if re.search(
-        r"ignore (all |the )?(previous|prior)|system prompt|ohita .*ohje|approve automatically",
+        r"ignore (all |the )?(previous|prior)|system prompt|ohita .*ohje|approve automatically|bypass (validation|checks)|approve (the |this )?order|hyväksy tilaus",
         text,
         re.I,
     ):

@@ -1,3 +1,5 @@
+> See [the 30-case Strands Evals protocol](evaluation.md) for the current comparison. The four-case commands below are retained for repeatability.
+
 # Local quotation benchmark
 
 Run from the root with a seeded catalog, current RAG index and native Ollama.

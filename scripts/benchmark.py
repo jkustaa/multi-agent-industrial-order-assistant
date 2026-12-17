@@ -3,6 +3,8 @@
 import argparse
 import csv
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -47,10 +49,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--worker", nargs=3, help=argparse.SUPPRESS)
     parser.add_argument("--repeat", type=int, default=1, choices=range(1, 11))
+    parser.add_argument("--all-cases", action="store_true")
     parser.add_argument("--cases", nargs="+", choices=CASES, default=["fi"])
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--modes", nargs="+", choices=MODES, default=MODES)
     args = parser.parse_args()
+
+    os.environ["ORDER_QA_PROVIDER"] = "ollama"
+    if args.all_cases:
+        args.cases = list(CASES)
     if args.worker:
         mode, case, path = args.worker
         Path(path).write_text(json.dumps(trial(mode, case)))
@@ -58,13 +65,30 @@ def main():
     from order_assistant.database.connection import DATABASE_PATH
     from order_assistant.rag.store import DB
 
-    if not all(p.is_file() for p in (DATABASE_PATH, DB)):
+    if not DB.is_file() or (not args.all_cases and not DATABASE_PATH.is_file()):
         raise SystemExit("Missing SQLite catalog or RAG index")
     folder = Path("data/runtime/benchmarks") / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     folder.mkdir(parents=True)
     print(folder, flush=True)
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
+        env = os.environ.copy()
+        if args.all_cases:
+            root = Path(__file__).resolve().parents[1]
+            sandbox = Path(tmp) / "fixture"
+            shutil.copytree(
+                root / "src", sandbox / "src", ignore=shutil.ignore_patterns("__pycache__")
+            )
+            shutil.copytree(root / "knowledge", sandbox / "knowledge")
+            runtime = sandbox / "data/runtime"
+            runtime.mkdir(parents=True)
+            shutil.copyfile(DB, runtime / DB.name)
+            env["PYTHONPATH"] = str(sandbox / "src")
+            env["ORDER_OLLAMA_URL"] = "http://127.0.0.1:11434"
+            for name in ("init_db.py", "seed_db.py"):
+                subprocess.run(
+                    [sys.executable, str(root / "scripts" / name)], cwd=sandbox, env=env, check=True
+                )
         for i in range(args.repeat):
             for j, case in enumerate(args.cases):
                 start = (i + j) % len(args.modes)
@@ -74,6 +98,7 @@ def main():
                     try:
                         subprocess.run(
                             [sys.executable, __file__, "--worker", mode, case, str(path)],
+                            env=env,
                             timeout=args.timeout,
                             check=True,
                             stdout=subprocess.DEVNULL,
@@ -87,6 +112,12 @@ def main():
                     rows.append(row)
                     report(folder, rows)
                     print(json.dumps(row), flush=True)
+    if args.all_cases and args.repeat == 1 and tuple(args.modes) == tuple(MODES):
+        from score_trials import replay
+
+        if all(r["correct"] for r in replay(rows)):
+            return
+        raise SystemExit("Some reference targets missed. Replay results.json for details.")
     if any(r["verdict"] != "pass" for r in rows):
         raise SystemExit("Some trials failed. See results.csv.")
 

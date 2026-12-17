@@ -1,6 +1,6 @@
 # Multi-Agent Industrial Order Assistant
 
-**[Try the product catalog](https://jkustaa.github.io/multi-agent-industrial-order-assistant/)** · [Explore 36 recorded trials](https://jkustaa.github.io/multi-agent-industrial-order-assistant/benchmarks.html)
+**[Try the product catalog](https://jkustaa.github.io/multi-agent-industrial-order-assistant/)** · [Explore 90 recorded trials](https://jkustaa.github.io/multi-agent-industrial-order-assistant/benchmarks.html)
 
 The browser demo estimates prices and delivery times using sample data.
 Stock checks, agent processing and order confirmation require the local application.
@@ -132,18 +132,22 @@ Text-based PDF, EML and TXT uploads are supported within [document limits](docs/
 Generated documents use [stored amounts and current labels](docs/exports.md).
 Model responses may vary. CPU inference can take several minutes.
 
-## Local benchmark
+## Local benchmark · v1.2.0
 
-The hybrid workflow had the lowest median latency in all four cases.
-All 36 trials passed application checks, including six that used source-based recovery.
+[Explore the 90 trials](https://jkustaa.github.io/multi-agent-industrial-order-assistant/benchmarks.html)
+or [review the reference cases, metrics and limitations](docs/evaluation.md).
+Across 30 synthetic requests, hybrid met 26 targets, single and multi each
+met 24. All three priced seven of seven quotable requests correctly.
+Hybrid missed four of eight review cases. It remains experimental.
 
-![Local workflow latency](docs/images/benchmark.svg)
+Replay the recorded evidence with Strands Evals without AWS or Ollama.
 
-[Results, limitations and trial data](docs/benchmark-results.md)
+```sh
+uv sync --locked
+PYTHONPATH=src uv run --locked python scripts/score_trials.py
+```
 
-Median times were 18.88 s for one agent, 13.25 s for two agents with Python and 92.06 s for eight roles. Each workflow passed 12 checks across four cases. The sample is too small to generalize to unrestricted email.
-
-See the [v1.1.0 release notes](release-notes.md), [changelog](CHANGELOG.md) and [v1.0.0 verification results](docs/release-verification-v1.0.0.md).
+[Previous four-case study](docs/benchmark-results.md) · [Changelog](CHANGELOG.md)
 
 ## Amazon Bedrock QA
 

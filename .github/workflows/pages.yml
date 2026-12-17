@@ -22,10 +22,10 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Stage only the two public pages
+      - name: Stage only the public pages and measured results
         run: |
           mkdir public
-          cp site/index.html site/benchmarks.html public/
+          cp site/index.html site/benchmarks.html site/evaluation.js public/
           grep -q 'benchmarks.html' public/index.html
           grep -q 'index.html' public/benchmarks.html
       - uses: actions/upload-pages-artifact@v5

@@ -1,3 +1,5 @@
+> Historical four-case run. See [the expanded evaluation](evaluation.md) for v1.2.0.
+
 # How much work should agents do?
 
 The hybrid workflow had the lowest median latency in all four cases. Its

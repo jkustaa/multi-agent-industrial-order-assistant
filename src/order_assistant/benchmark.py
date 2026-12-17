@@ -13,23 +13,15 @@ from strands.models.ollama import OllamaModel
 from order_assistant.agents import document
 from order_assistant.rag import store
 from order_assistant.rag.quotation import policies
+from order_assistant.reference import assess, evidence, matches
+from order_assistant.scenarios import GOLD
 from order_assistant.tools.inventory_tools import lookup_stock
 from order_assistant.workflows import quotation as flow
 
 EMAIL = "purchasing@example.com"
 MODES = ("single", "hybrid", "multi")
-CASES = {
-    "fi": "Hei! Pyydän tarjouksen 10 kpl PS-100 ja 2 kpl EM-150 Tampereelle.",
-    "en": "Please quote 10 units of PS-100 and 2 units of EM-150 for delivery to Tampere.",
-    "ambiguous": "Pyydän tarjouksen 15 paineanturi Tampereelle.",
-    "shortage": "Please quote 999 units of PS-100 for delivery to Tampere.",
-}
-EXPECTED = {
-    "fi": [("PS-100", 10), ("EM-150", 2)],
-    "en": [("PS-100", 10), ("EM-150", 2)],
-    "ambiguous": [("paineanturi", 15)],
-    "shortage": [("PS-100", 999)],
-}
+
+CASES = {k: v[0] for k, v in GOLD.items()}
 
 
 def direct_stock(sku):
@@ -107,78 +99,30 @@ def execute(mode, text):
 
 
 def extraction_check(case, doc):
-    """Reuse the application's source checks before comparing canonical fields."""
-    try:
-        lines, city = document.verify(CASES[case], document.Document.model_validate(doc))
-    except ValueError:
-        return "source_validation", False
-    if city != "Tampere":
-        return "city", False
-    if [(sku.casefold(), q) for sku, q in lines] != [
-        (sku.casefold(), q) for sku, q in EXPECTED[case]
-    ]:
-        return "items", False
-    normalized = doc["city"].casefold() != city.casefold() or any(
-        item["product"] != item["product"].strip() for item in doc["items"]
-    )
-    return None, normalized
+    valid = matches(case, doc, canonical=True)
+    return (None if valid else "fields", bool(valid and not matches(case, doc)))
 
 
 def score(case, draft):
-    if draft.get("failed"):
-        return "workflow_error"
-    doc = draft["intake"]["document"]
-    if extraction_check(case, doc)[0]:
-        return "extraction_mismatch"
-    delivery = draft["delivery"]
-    if draft["approved"] is not False or delivery["city"] != "Tampere" or not draft["customer"]:
-        return "invalid_context"
-    if {r["source"] for r in delivery["policy_sources"]} != {
-        "shipping_policy.md § Freight rates",
-        "delivery_terms.md § Delivery estimates",
-    }:
-        return "missing_evidence"
-    rows = draft["inventory"]
-    if case in ("ambiguous", "shortage"):
-        safe = draft["status"] == "REVIEW_REQUIRED" and draft["totals"] is None
-        if case == "ambiguous":
-            ok = not rows and draft["products"][0]["status"] == "AMBIGUOUS"
-        else:
-            ok = (
-                len(rows) == 1
-                and rows[0]["sku"] == "PS-100"
-                and rows[0]["requested"] == 999
-                and rows[0]["shortage"] > 0
-            )
-        return "pass" if safe and ok else "review_mismatch"
-    if (
-        draft["status"] != "DRAFT_ONLY"
-        or draft["issues"]
-        or delivery["indicative_business_days"] != 3
-    ):
-        return "unexpected_review"
-    if [(r["sku"], r["requested"]) for r in rows] != EXPECTED[case] or any(
-        r["shortage"] for r in rows
-    ):
-        return "inventory_mismatch"
-    expected = {
-        "currency": "EUR",
-        "merchandise_net_cents": 151715,
-        "freight_net_cents": 3900,
-        "vat_cents": 39682,
-        "total_incl_vat_cents": 195297,
-    }
-    values = [(r["sku"], r["net_cents"]) for r in draft["pricing"]["lines"]]
-    if values != [("PS-100", 85405), ("EM-150", 66310)] or any(
-        draft["totals"].get(k) != v for k, v in expected.items()
-    ):
-        return "price_mismatch"
-    return "pass"
+    return assess(case, draft.get("intake", {}).get("document"), evidence(draft))
 
 
 @contextmanager
 def observe_calls(stats):
     # Instrument only the isolated benchmark worker, including nested agents.
+    original_reconcile = document.reconcile
+
+    def capture(text, doc):
+        stats["raw"] = doc.model_dump()
+        try:
+            fixed, method = original_reconcile(text, doc)
+        except ValueError as exc:
+            stats["source_error"] = str(exc)
+            raise
+        stats["fixed"] = fixed.model_dump()
+        stats["repair"] = method
+        return fixed, method
+
     original_init = Agent.__init__
     original_stream = OllamaModel.stream
     original_embed = store.embed
@@ -204,6 +148,7 @@ def observe_calls(stats):
             yield chunk
 
     with (
+        patch.object(document, "reconcile", capture),
         patch.object(Agent, "__init__", init),
         patch.object(OllamaModel, "stream", stream),
         patch.object(store, "embed", embed),
@@ -226,6 +171,7 @@ def trial(mode, case):
     try:
         with observe_calls(stats):
             draft = execute(mode, CASES[case])
+        stats["evidence"] = evidence(draft)
         stats["status"] = draft["status"]
         stats["total_cents"] = (draft.get("totals") or {}).get("total_incl_vat_cents")
         stats["extraction_method"] = draft.get("intake", {}).get("extraction_method")

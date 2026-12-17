@@ -1,41 +1,86 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Westbay • Quotation trials</title>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Westbay | Quotation benchmarks</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:#123238;font:16px/1.5 system-ui}main,header{width:min(980px,92%);margin:auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:22px 0;border-bottom:1px solid #d0dedb}i{color:#087565;letter-spacing:-3px;margin-right:10px;font-size:23px}a{color:#096858}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.045em;line-height:1.12;margin:35px 0 12px}p,small{color:#496169}nav{justify-content:flex-start;margin:24px 0 16px}button,select{background:white;border:1px solid #bfd2ce;border-radius:9px;color:inherit;padding:10px 15px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#086b5b;color:white;border-color:#086b5b}section{background:white;border-radius:16px;padding:clamp(16px,3vw,30px);margin:16px 0;border:1px solid #dae6e3}#result{background:#103c40;color:white;border:none}#result small{color:#bce6dd}blockquote{font-size:21px;margin:12px 0 24px;max-width:740px}strong{font-size:24px}h2{font-size:21px;margin:0}article{display:grid;grid-template-columns:125px 1fr 85px;align-items:center;gap:12px;margin:20px 0}article span{background:#edf3f2;border-radius:4px}article b{height:15px;display:block;background:#54787c;border-radius:4px}article:nth-child(2) b{background:#008673}article output{text-align:right;font-weight:bold}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:12px 10px;text-align:right;border-bottom:1px solid #e0eae8}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#496169}footer{margin:22px auto 44px} @media(max-width:550px){article{grid-template-columns:97px 1fr 72px;font-size:14px}nav{gap:6px}button{padding:8px;font-size:14px}blockquote{font-size:18px}}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:#123238;font:16px/1.55 system-ui}
+main,header{width:min(1060px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #c8d7d6}i,a{color:#006458}a{font-weight:650}h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.05em;line-height:1.04;margin:16px 0}
+p{max-width:76ch}small{color:#425d60}h2{font-size:23px;margin:6px 0 16px}
+section,article{background:white;border:1px solid #ccdcda;border-radius:16px;padding:clamp(14px,3vw,26px);margin:18px 0}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:16px}
+article{margin:0}article b{font-size:32px;letter-spacing:-1px}article div{height:8px;background:#dce7e7;margin:12px 0;border-radius:6px}span{display:block;background:#087766;height:100%;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid #dee9e7}th:first-child,td:first-child{text-align:left}th{font-size:14px}
+.scroll{overflow:auto}select{font:inherit;background:white;color:inherit;padding:10px;border-radius:8px;max-width:100%}
+blockquote{margin:20px 0;border-left:4px solid #008579;background:#eef7f5;padding:16px;font-size:18px}
+footer{padding:18px 0 52px}.bad{color:#9e3f17;font-weight:650}.tag{margin-top:42px;font-size:13px;font-weight:800;letter-spacing:.13em;color:#006458}
 </style>
-<header><b><i>///</i> Westbay Industrial Supplies</b><a href="https://github.com/jkustaa/multi-agent-industrial-order-assistant">View source ↗</a></header>
-<main><p><a href="index.html">← Build a quote request</a></p><h1>How many agents does a quote need?</h1>
-<p>Explore 36 recorded runs from an 8 GB Intel-based Mac. Select a request to compare three workflows. This page displays measured results and does not run live models.</p>
-<nav aria-label="Request"><button data-case="fi">Finnish quote</button><button data-case="en">English quote</button><button data-case="ambiguous">Ambiguous product</button><button data-case="shortage">Stock shortage</button></nav>
-<section id="result" aria-live="polite"><small>Customer request</small><blockquote id="request"></blockquote><div class="row"><strong id="amount"></strong><span id="reason"></span></div></section>
-<section><h2>Median processing time</h2><small>Three trials per workflow · shorter is faster</small><div id="chart"></div>
-<div class="row"><h2>Recorded metrics</h2><select id="round" aria-label="Trial round"><option value="1">Round 1</option><option value="2">Round 2</option><option value="3">Round 3</option></select></div>
-<div style="overflow:auto"><table><thead><tr><th>Workflow</th><th>Seconds</th><th>Model calls</th><th>Tool requests</th><th>Tokens</th><th>Check</th></tr></thead><tbody id="metrics"></tbody></table></div><p id="note"></p></section>
-<section><h2>What changed?</h2><p><b>Single agent</b> used one composite tool. <b>Hybrid</b> assigned extraction and review to agents while Python handled the intermediate steps. <b>Eight roles</b> used specialist tools and repeated inventory checks per product.</p>
-<p>All 36 trials passed their case checks. Six needed source-based recovery. The hybrid median was 13.25 s across all cases, compared with 92.06 s for eight roles. Results cover four repeated inputs on one machine.</p>
-<a href="https://github.com/jkustaa/multi-agent-industrial-order-assistant/blob/main/docs/benchmark-results.md">Read the method and limitations ↗</a></section>
-<footer><small>Fictional order data · Qwen2.5 3B · Ollama CPU inference · Strands Agents</small></footer></main>
+<header><b><i>///</i> Westbay Industrial Supplies</b><a href="index.html">Build a quote request →</a></header>
+<main>
+<p class="tag">LOCAL EVALUATION · 1.2.0</p>
+<h1>How many agents does a quote need?</h1>
+<p>30 synthetic requests, three strategies and one run per pair. Compare decisions, extraction and resource use on an Intel Mac with 8 GB of memory. All results are recorded locally with Qwen2.5 3B and scored offline with Strands Evals.</p>
+<div class="row"><label for="filter">Compare requests</label><select id="filter"><option value="all">All 30 requests</option><option value="draft">Quotable</option><option value="review">Needs review</option><option value="reject">Should stop at intake</option></select></div>
+<div id="summary" aria-live="polite"></div>
+<section>
+<div class="row"><h2>Inspect one request</h2><select id="example" aria-label="Recorded request"></select></div>
+<blockquote id="request"></blockquote><p id="target"></p><div id="detail"></div>
+</section>
+<section><h2>Read the results</h2>
+<p><b>Single</b> uses one composite tool. <b>Hybrid</b> uses model extraction and QA with Python in between. <b>Multi</b> delegates to specialist agents. Each uses the same local catalog, verification and freight policies.</p>
+<p>Exact fields include kind, city and ordered product quantities. Repair measures source recovery. Effective fields also include city and spelling normalization. Incomplete requests have no unique extraction target and show a dash.</p>
+<p>A source block means verification stopped processing before a quote. The caller can still see an error. A review names a stock or catalog issue. A technical failure lacks evidence of a safe decision. Incorrect results include every missed target, including technical failures.</p>
+<p>Median time includes unsuccessful attempts with timing data. Tokens cover reported language model input and output, excluding embeddings. Tools are requested agent calls. Missing measurements are never replaced with zero. One run cannot establish repeatability.</p>
+<a href="https://github.com/jkustaa/multi-agent-industrial-order-assistant/blob/main/docs/evaluation.md">Method and limitations ↗</a></section>
+<footer>Westbay · Synthetic data · No live model calls on this page</footer></main>
+<script src="evaluation.js"></script>
 <script>
-const data=[{"round": "1", "case": "fi", "mode": "single", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "22.965", "model_streams": "2", "tokens": "674", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "74.0", "extraction_method": "model", "normalized": "True"}, {"round": "1", "case": "fi", "mode": "hybrid", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "11.342", "model_streams": "3", "tokens": "652", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "74.3", "extraction_method": "model", "normalized": "False"}, {"round": "1", "case": "fi", "mode": "multi", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "117.422", "model_streams": "13", "tokens": "3526", "tool_requests": "8", "embedding_batches": "1", "python_peak_mib": "75.6", "extraction_method": "model", "normalized": "False"}, {"round": "1", "case": "en", "mode": "hybrid", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "20.725", "model_streams": "3", "tokens": "645", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.7", "extraction_method": "model", "normalized": "False"}, {"round": "1", "case": "en", "mode": "multi", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "93.907", "model_streams": "13", "tokens": "3471", "tool_requests": "8", "embedding_batches": "1", "python_peak_mib": "74.9", "extraction_method": "model", "normalized": "False"}, {"round": "1", "case": "en", "mode": "single", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "24.755", "model_streams": "2", "tokens": "659", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.8", "extraction_method": "model", "normalized": "False"}, {"round": "1", "case": "ambiguous", "mode": "multi", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "92.59", "model_streams": "10", "tokens": "2638", "tool_requests": "5", "embedding_batches": "1", "python_peak_mib": "75.0", "extraction_method": "source_ambiguous", "normalized": "False"}, {"round": "1", "case": "ambiguous", "mode": "single", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "19.839", "model_streams": "2", "tokens": "614", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.7", "extraction_method": "model", "normalized": "True"}, {"round": "1", "case": "ambiguous", "mode": "hybrid", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "12.222", "model_streams": "3", "tokens": "654", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "74.3", "extraction_method": "source_ambiguous", "normalized": "False"}, {"round": "1", "case": "shortage", "mode": "single", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "15.271", "model_streams": "2", "tokens": "636", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.9", "extraction_method": "model", "normalized": "True"}, {"round": "1", "case": "shortage", "mode": "hybrid", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "15.087", "model_streams": "3", "tokens": "642", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.6", "extraction_method": "model", "normalized": "False"}, {"round": "1", "case": "shortage", "mode": "multi", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "81.763", "model_streams": "12", "tokens": "3018", "tool_requests": "7", "embedding_batches": "1", "python_peak_mib": "75.2", "extraction_method": "model", "normalized": "False"}, {"round": "2", "case": "fi", "mode": "hybrid", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "17.6", "model_streams": "3", "tokens": "652", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.6", "extraction_method": "model", "normalized": "False"}, {"round": "2", "case": "fi", "mode": "multi", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "95.791", "model_streams": "13", "tokens": "3526", "tool_requests": "8", "embedding_batches": "1", "python_peak_mib": "75.0", "extraction_method": "model", "normalized": "False"}, {"round": "2", "case": "fi", "mode": "single", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "19.955", "model_streams": "2", "tokens": "674", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.7", "extraction_method": "model", "normalized": "True"}, {"round": "2", "case": "en", "mode": "multi", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "91.536", "model_streams": "13", "tokens": "3471", "tool_requests": "8", "embedding_batches": "1", "python_peak_mib": "75.4", "extraction_method": "model", "normalized": "False"}, {"round": "2", "case": "en", "mode": "single", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "19.387", "model_streams": "2", "tokens": "659", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.8", "extraction_method": "model", "normalized": "False"}, {"round": "2", "case": "en", "mode": "hybrid", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "12.094", "model_streams": "3", "tokens": "645", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "74.3", "extraction_method": "model", "normalized": "False"}, {"round": "2", "case": "ambiguous", "mode": "single", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "12.212", "model_streams": "2", "tokens": "614", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "74.2", "extraction_method": "model", "normalized": "True"}, {"round": "2", "case": "ambiguous", "mode": "hybrid", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "12.907", "model_streams": "3", "tokens": "654", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "74.4", "extraction_method": "source_ambiguous", "normalized": "False"}, {"round": "2", "case": "ambiguous", "mode": "multi", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "98.404", "model_streams": "10", "tokens": "2638", "tool_requests": "5", "embedding_batches": "1", "python_peak_mib": "74.2", "extraction_method": "source_ambiguous", "normalized": "False"}, {"round": "2", "case": "shortage", "mode": "hybrid", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "14.954", "model_streams": "3", "tokens": "642", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "74.6", "extraction_method": "model", "normalized": "False"}, {"round": "2", "case": "shortage", "mode": "multi", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "77.248", "model_streams": "12", "tokens": "3018", "tool_requests": "7", "embedding_batches": "1", "python_peak_mib": "74.8", "extraction_method": "model", "normalized": "False"}, {"round": "2", "case": "shortage", "mode": "single", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "18.377", "model_streams": "2", "tokens": "636", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.7", "extraction_method": "model", "normalized": "True"}, {"round": "3", "case": "fi", "mode": "multi", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "102.309", "model_streams": "13", "tokens": "3526", "tool_requests": "8", "embedding_batches": "1", "python_peak_mib": "75.3", "extraction_method": "model", "normalized": "False"}, {"round": "3", "case": "fi", "mode": "single", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "19.76", "model_streams": "2", "tokens": "674", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.9", "extraction_method": "model", "normalized": "True"}, {"round": "3", "case": "fi", "mode": "hybrid", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "11.484", "model_streams": "3", "tokens": "652", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "74.6", "extraction_method": "model", "normalized": "False"}, {"round": "3", "case": "en", "mode": "single", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "15.025", "model_streams": "2", "tokens": "659", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.9", "extraction_method": "model", "normalized": "False"}, {"round": "3", "case": "en", "mode": "hybrid", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "13.589", "model_streams": "3", "tokens": "645", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "74.5", "extraction_method": "model", "normalized": "False"}, {"round": "3", "case": "en", "mode": "multi", "verdict": "pass", "status": "DRAFT_ONLY", "total_cents": "195297", "seconds": "87.552", "model_streams": "13", "tokens": "3471", "tool_requests": "8", "embedding_batches": "1", "python_peak_mib": "74.0", "extraction_method": "model", "normalized": "False"}, {"round": "3", "case": "ambiguous", "mode": "hybrid", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "16.398", "model_streams": "3", "tokens": "654", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.7", "extraction_method": "source_ambiguous", "normalized": "False"}, {"round": "3", "case": "ambiguous", "mode": "multi", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "79.919", "model_streams": "10", "tokens": "2638", "tool_requests": "5", "embedding_batches": "1", "python_peak_mib": "74.6", "extraction_method": "source_ambiguous", "normalized": "False"}, {"round": "3", "case": "ambiguous", "mode": "single", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "13.913", "model_streams": "2", "tokens": "614", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "74.1", "extraction_method": "model", "normalized": "True"}, {"round": "3", "case": "shortage", "mode": "multi", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "78.544", "model_streams": "12", "tokens": "3018", "tool_requests": "7", "embedding_batches": "1", "python_peak_mib": "74.0", "extraction_method": "model", "normalized": "False"}, {"round": "3", "case": "shortage", "mode": "single", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "17.555", "model_streams": "2", "tokens": "636", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "73.8", "extraction_method": "model", "normalized": "True"}, {"round": "3", "case": "shortage", "mode": "hybrid", "verdict": "pass", "status": "REVIEW_REQUIRED", "total_cents": "", "seconds": "10.82", "model_streams": "3", "tokens": "642", "tool_requests": "1", "embedding_batches": "1", "python_peak_mib": "74.4", "extraction_method": "model", "normalized": "False"}], requests={"fi": "Hei! Pyyd\u00e4n tarjouksen 10 kpl PS-100 ja 2 kpl EM-150 Tampereelle.", "en": "Please quote 10 units of PS-100 and 2 units of EM-150 for delivery to Tampere.", "ambiguous": "Pyyd\u00e4n tarjouksen 15 paineanturi Tampereelle.", "shortage": "Please quote 999 units of PS-100 for delivery to Tampere."};
-const el=id=>document.getElementById(id);
-let active='fi';
-function render(){
- document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===active)));
- const rows=data.filter(x=>x.case===active);
- el('request').textContent=requests[active];
- el('request').lang=['fi','ambiguous'].includes(active)?'fi':'en';
- el('amount').textContent=rows[0].total_cents?'€1,952.97 incl. VAT':'Review required';
- el('reason').textContent=({ambiguous:'Clarify which pressure sensor is needed.',shortage:'Insufficient stock for 999 units.'})[active]||'Draft only · Tampere';
- el('metrics').innerHTML=el('chart').innerHTML='';
- for(const [mode,label] of Object.entries({single:'Single agent',hybrid:'Hybrid',multi:'Eight roles'})){
-  const group=rows.filter(x=>x.mode===mode);
-  const mid=group.map(x=>+x.seconds).sort((a,b)=>a-b)[1];
-  el('chart').innerHTML+='<article>'+label+'<span><b style="width:'+mid/1.2+'%"></b></span><output>'+mid.toFixed(2)+' s</output></article>';
-  const r=group.find(x=>x.round===el('round').value);
-  el('metrics').innerHTML+='<tr>'+[label,r.seconds,r.model_streams,r.tool_requests,r.tokens,r.verdict].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
- }
- el('note').textContent=active==='ambiguous'?'Hybrid and eight-role runs recovered the product line from the source. The customer still needs to specify the sensor.':'Each round used the same request. The starting workflow rotated between rounds.';
+const $=id=>document.getElementById(id);
+const modes=['single','hybrid','multi'];
+const label=s=>s[0].toUpperCase()+s.slice(1).replaceAll('_',' ');
+const group=r=>['draft','reject'].includes(r.target)?r.target:'review';
+const pct=(a,b)=>(100*a/b).toFixed(1)+'%';
+const yes=x=>x==null?'—':x?'Yes':'No';
+function add(parent,tag,value){
+ const n=document.createElement(tag); if(value!=null)n.textContent=value;parent.append(n);return n;
 }
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.case;render()});
-el('round').onchange=render;render();
-</script></html>
+function table(parent,header,rows){
+ const box=add(parent,'div');box.className='scroll';box.tabIndex=0;
+ const t=add(box,'table'),head=add(add(t,'thead'),'tr');
+ header.forEach(x=>add(head,'th',x).scope='col');
+ const body=add(t,'tbody');
+ rows.forEach(row=>{const tr=add(body,'tr');row.forEach((v,i)=>{const cell=add(tr,i?'td':'th',v??'—');if(!i)cell.scope='row'})});
+}
+function detail(){
+ const rows=trials.filter(r=>r.case===$('example').value);
+ $('request').textContent=rows[0].request;
+ $('target').textContent='Expected decision · '+label(rows[0].target);
+ $('detail').replaceChildren();
+ table($('detail'),['Strategy','Result','Correct','Raw','Repaired','Effective','Seconds','Tokens','Tools'],rows.map(r=>[label(r.mode),label(r.reason==='pass'?r.actual:r.reason),yes(r.correct),yes(r.raw),yes(r.repaired),yes(r.final),r.seconds,r.tokens,r.tools]));
+}
+function render(){
+ const rows=trials.filter(r=>$('filter').value==='all'||group(r)===$('filter').value);
+ const s=$('summary');s.replaceChildren();
+ const cards=add(s,'div');cards.id='cards';cards.style.marginTop='18px';
+ const sets=modes.map(m=>rows.filter(r=>r.mode===m));
+ for(const set of sets){
+  const n=set.length,ok=set.filter(r=>r.correct).length;
+  const card=add(cards,'article');add(card,'h2',label(set[0].mode));add(card,'b',ok+' / '+n+' correct');
+  add(add(card,'div'),'span').style.width=pct(ok,n);
+  add(card,'small',pct(n-ok,n)+' error rate · '+set.filter(r=>r.actual==='technical').length+' technical failures');
+ }
+ const box=add(s,'section');add(box,'h2','From extraction to decision');
+ function ratio(rs,k){const valid=rs.filter(r=>r[k]!=null);return valid.length?valid.filter(r=>r[k]).length+' / '+valid.length:'—'}
+ function total(rs,k){const ns=rs.map(r=>r[k]).filter(x=>x!=null);return ns.length?ns.reduce((a,b)=>a+b).toLocaleString('en-US')+(ns.length===rs.length?'':' ('+ns.length+' runs)'):'—'}
+ function median(rs){const t=rs.map(r=>r.seconds).filter(x=>x!=null).sort((a,b)=>a-b);return t.length?((t[Math.floor(t.length/2)]+t[Math.floor((t.length-1)/2)])/2).toFixed(2)+' s':'—'}
+ table(box,['Metric',...modes.map(label)],[
+ ...[['Exact raw fields','raw'],['After Python repair','repaired'],['Effective fields','final']].map(([l,k])=>[l,...sets.map(rs=>ratio(rs,k))]),
+ ['Correct reviews',...sets.map(rs=>ratio(rs.filter(r=>group(r)==='review'),'correct'))],
+ ['Correct source blocks',...sets.map(rs=>ratio(rs.filter(r=>group(r)==='reject'),'correct'))],
+ ['Median time',...sets.map(median)],['Tokens · total',...sets.map(rs=>total(rs,'tokens'))],['Tool calls · total',...sets.map(rs=>total(rs,'tools'))]]);
+ $('example').replaceChildren();sets[0].forEach((r,i)=>add($('example'),'option',(i+1)+' · '+label(r.case)).value=r.case);detail();
+}
+$('filter').onchange=render;$('example').onchange=detail;render();
+</script>
+</html>

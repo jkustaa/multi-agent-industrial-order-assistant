@@ -72,3 +72,32 @@ def test_expired_decision_cannot_change_stock(case, monkeypatch, action):
     with get_connection(path) as db:
         assert db.execute("SELECT count(*) FROM orders").fetchone()[0] == 0
         assert db.execute("SELECT quantity_reserved FROM inventory").fetchone()[0] == 0
+
+
+def test_two_drafts_compete_for_last_ten(case):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    path, first = case
+    second = client.post(
+        "/v1/quotations", json={"message": "Second request", "email": "buyer@example.com"}
+    )
+    urls = [first, "/v1/decisions/" + second.json()["decision_id"]]
+    assert urls[0] != urls[1]
+    with get_connection(path, read_only=False) as db:
+        db.execute("UPDATE inventory SET quantity_on_hand=10")
+    gate = Barrier(2, timeout=10)
+
+    def submit(url):
+        with TestClient(api.app, base_url="http://127.0.0.1") as session:
+            gate.wait()
+            return session.post(url, json=approve).status_code
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(submit, urls)) == [200, 409]
+    with get_connection(path) as db:
+        assert tuple(
+            db.execute("SELECT available_stock,quantity_reserved FROM inventory").fetchone()
+        ) == (0, 10)
+        for table in ("orders", "deliveries", "order_items", "audit_events"):
+            assert db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 1

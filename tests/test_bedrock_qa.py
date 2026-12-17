@@ -84,3 +84,15 @@ def test_live_configuration_without_network(monkeypatch):
         assert model is factory.return_value
     assert factory.call_args.kwargs["model_id"] == "test-model"
     assert factory.call_args.kwargs["streaming"] is False
+
+
+def test_probe_needs_both_gates(monkeypatch):
+    from scripts.claude_probe import probe
+
+    assert probe() == {"live": False, "calls": 2, "correct": True}
+    with pytest.raises(ValueError):
+        probe(True)
+    monkeypatch.setenv("ORDER_ALLOW_PAID_AWS", "yes")
+    monkeypatch.setenv("ORDER_BEDROCK_MODEL", "unrelated")
+    with pytest.raises(ValueError):
+        probe(True)

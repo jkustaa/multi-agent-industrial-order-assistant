@@ -53,3 +53,11 @@ def test_model_cannot_supply_price():
 def test_rejects_unverified_source(text):
     with pytest.raises(ValueError):
         verify(text, document())
+
+
+@pytest.mark.parametrize(
+    "text", ["Quote PS-100 to Tampere.", "Quote 10 to Tampere.", "Quote to Tampere."]
+)
+def test_missing_fields_cannot_be_filled_from_example(text):
+    with pytest.raises(ValueError):
+        verify(text, document())

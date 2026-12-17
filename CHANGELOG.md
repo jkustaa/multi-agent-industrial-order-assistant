@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 · 2026-12-17
+
+- Compare 30 synthetic requests across three existing strategies using an independent reference and Strands Evals.
+- Report source stops separately from technical failures and expose extraction corrections, timing and usage on the public page.
+- Isolate the full sweep, add offline replay to CI and bound the optional Claude QA experiment.
+- Exercise competing approvals, incomplete fields and document instructions. See [measurements](docs/evaluation.md).
+
+
 ## 1.1.0 - 2026-12-15
 
 [Release overview](release-notes.md)

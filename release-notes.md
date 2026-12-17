@@ -1,28 +1,38 @@
-# v1.1.0 · Amazon Bedrock integration for quotation QA
+# v1.2.0 · Independent quotation evaluation
 
-The quality assurance agent can now use the Strands `BedrockModel` adapter.
-Ollama remains the default. **The local Bedrock demo needs no AWS account,
-credentials or paid cloud services.**
+## Recorded results · 17 December 2026
 
-## What changed
+90 local Ollama runs on an 8 GB Intel Mac. One attempt per request and strategy.
+All 90 records matched the runner log. The sweep exited nonzero because
+16 targets were missed. No runs were dropped.
 
-- Select `ORDER_QA_PROVIDER=bedrock-stub` in the API environment or Docker Compose.
-  Streamlit labels simulated QA results. The other roles and embeddings stay on Ollama.
-- Strands and Boto3 issue two Converse calls. Botocore Stubber supplies the tool
-  request and final answer locally before HTTP transport.
-- The QA tool returns only the audit verdict and issue count. Python retains the
-  full issues and blocks approval on errors. Human confirmation and transactional
-  stock checks still apply.
+| Strategy | Raw → repaired → effective /15 | Correct /30 | Error | Technical | Median | Draft median | Tokens | Tools |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Single | 8 → 9 → 12 | 24 | 20.0% | 3 | 17.49 s | 15.58 s | 19,576 | 35 |
+| Hybrid | 9 → 11 → 11 | 26 | 13.3% | 0 | 8.16 s | 11.22 s | 9,654 | 11 |
+| Multi | 9 → 11 → 11 | 24 | 20.0% | 2 | 14.50 s | 85.16 s | 39,258 | 91 |
 
-## Verification and limits
+All strategies got **7/7** draft targets right. Correct reviews were
+5/8, 4/8 and 4/8 respectively. Correct source blocks were 12/15, 15/15
+and 13/15. Eleven of the sixteen misses were false blocks. For example,
+all three read 49 units as one and stopped instead of reporting one unit
+short. Single lacked a verified decision for zero, negative and decimal
+quantities. Multi failed on conflicting cities and an instruction override.
+The 40 correct source blocks prevented a quote but did not provide a
+usable clarification. Only 34 trials produced a correct draft or review.
 
-The offline suite covers request privacy, simulated provider errors, stock shortages
-and the Streamlit label. The Finnish email integration test uses local Ollama and
-simulated Bedrock responses. It checks for two policy citations and an unapproved
-EUR 1,952.97 draft.
+**UI decision.** Pilot hybrid as an opt-in workflow after adapting its
+fixed demo buyer to the authenticated request context, matching progress
+events and returning actionable errors. Keep the existing UI unchanged
+until those checks and repeat trials pass. Hybrid saved time on the seven
+draft cases but missed half the reviews. One sweep cannot justify replacing
+the current workflow.
 
-The hosted adapter is disabled by default. Its configuration was tested with
-a mock. No hosted model was invoked, so the results do not measure Amazon
-Bedrock latency, cost or model quality.
+An initial exploratory run used a catalog with 47 available units and
+was discarded before the full sweep. The published run used an isolated
+seed with 48 available units for all strategies.
 
-[Run the local checks](https://github.com/jkustaa/multi-agent-industrial-order-assistant/tree/v1.1.0#amazon-bedrock-qa) · [Integration details](https://github.com/jkustaa/multi-agent-industrial-order-assistant/blob/v1.1.0/docs/aws-plan.md) · [Changes since v1.0.0](https://github.com/jkustaa/multi-agent-industrial-order-assistant/compare/v1.0.0...v1.1.0)
+- Replay the recorded evidence with Strands Evals and explore individual requests on the [benchmark page](https://jkustaa.github.io/multi-agent-industrial-order-assistant/benchmarks.html).
+- Added coverage for competing approvals, missing source fields and hostile document instructions.
+- Added a bounded, opt-in Claude QA probe using the existing adapter. Only the offline stub was exercised.
+- [Method and reproduction instructions](https://github.com/jkustaa/multi-agent-industrial-order-assistant/blob/v1.2.0/docs/evaluation.md)

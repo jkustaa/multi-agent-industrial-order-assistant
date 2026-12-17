@@ -15,40 +15,13 @@ from order_assistant.rag import store
 from order_assistant.rag.quotation import policies
 from order_assistant.reference import assess, evidence, matches
 from order_assistant.scenarios import GOLD
-from order_assistant.tools.inventory_tools import lookup_stock
+from order_assistant.workflows import compact
 from order_assistant.workflows import quotation as flow
 
 EMAIL = "purchasing@example.com"
 MODES = ("single", "hybrid", "multi")
 
 CASES = {k: v[0] for k, v in GOLD.items()}
-
-
-def direct_stock(sku):
-    return {"inventory": lookup_stock(sku), "execution": {"method": "python"}}
-
-
-def compact(text, doc, *, hybrid):
-    verified, method = document.reconcile(text, doc)
-    lines, city = document.verify(text, verified)
-
-    def dispatch(role, action, trace):
-        if role == "quality_assurance" and hybrid:
-            return flow.specialist(role, action, trace)
-        return action()
-
-    def intake(_):
-        return lines, city, dict(document=verified.model_dump(), extraction_method=method)
-
-    return flow.run(
-        text,
-        EMAIL,
-        structured_intake=intake,
-        delivery_context=policies,
-        dispatch=dispatch,
-        stock_lookup=direct_stock,
-        require_qa_advisory=hybrid,
-    )
 
 
 def single(text):
@@ -67,7 +40,7 @@ def single(text):
         if len(attempts) != 1:
             raise ValueError("Only one call allowed")
         doc = document.Document(kind="QUOTATION", items=items, city=city)
-        draft = compact(text, doc, hybrid=False)
+        draft = compact.run(text, EMAIL, doc=doc, hybrid=False, delivery_context=policies)
         captured.append(draft)
         return draft["status"]
 
@@ -92,7 +65,7 @@ def execute(mode, text):
     if mode == "single":
         return single(text)
     if mode == "hybrid":
-        return compact(text, document.extract(text), hybrid=True)
+        return compact.run(text, EMAIL, delivery_context=policies)
     if mode != "multi":
         raise ValueError(mode)
     return flow.run(text, EMAIL, structured_intake=document.intake, delivery_context=policies)
@@ -112,10 +85,10 @@ def observe_calls(stats):
     # Instrument only the isolated benchmark worker, including nested agents.
     original_reconcile = document.reconcile
 
-    def capture(text, doc):
+    def capture(text, doc, **kwargs):
         stats["raw"] = doc.model_dump()
         try:
-            fixed, method = original_reconcile(text, doc)
+            fixed, method = original_reconcile(text, doc, **kwargs)
         except ValueError as exc:
             stats["source_error"] = str(exc)
             raise

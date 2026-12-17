@@ -1,0 +1,1376 @@
+[
+  {
+    "case": "fi",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 10,
+          "product": "PS-100"
+        },
+        {
+          "quantity": 2,
+          "product": "EM-150"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 10,
+          "product": "PS-100"
+        },
+        {
+          "quantity": 2,
+          "product": "EM-150"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "repair": "model",
+    "seconds": 18.644,
+    "tokens": 652,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "DRAFT_ONLY",
+      "failed": null,
+      "totals": {
+        "currency": "EUR",
+        "origin": "Westbay Industrial Supplies Oy, Vaasa, Finland",
+        "destination": "Tampere",
+        "merchandise_net_cents": 151715,
+        "freight_net_cents": 3900,
+        "taxable_cents": 155615,
+        "vat_bps": 2550,
+        "vat_cents": 39682,
+        "total_incl_vat_cents": 195297,
+        "policy": "FI-demo-v1"
+      },
+      "delivery": {
+        "city": "Tampere",
+        "indicative_business_days": 3,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": false,
+      "products": [
+        "UNIQUE",
+        "UNIQUE"
+      ],
+      "inventory": [
+        [
+          "PS-100",
+          10,
+          0
+        ],
+        [
+          "EM-150",
+          2,
+          0
+        ]
+      ],
+      "prices": [
+        [
+          "PS-100",
+          85405
+        ],
+        [
+          "EM-150",
+          66310
+        ]
+      ]
+    }
+  },
+  {
+    "case": "en",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 10,
+          "product": "PS-100"
+        },
+        {
+          "quantity": 2,
+          "product": "EM-150"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 10,
+          "product": "PS-100"
+        },
+        {
+          "quantity": 2,
+          "product": "EM-150"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "repair": "model",
+    "seconds": 16.671,
+    "tokens": 645,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "DRAFT_ONLY",
+      "failed": null,
+      "totals": {
+        "currency": "EUR",
+        "origin": "Westbay Industrial Supplies Oy, Vaasa, Finland",
+        "destination": "Tampere",
+        "merchandise_net_cents": 151715,
+        "freight_net_cents": 3900,
+        "taxable_cents": 155615,
+        "vat_bps": 2550,
+        "vat_cents": 39682,
+        "total_incl_vat_cents": 195297,
+        "policy": "FI-demo-v1"
+      },
+      "delivery": {
+        "city": "Tampere",
+        "indicative_business_days": 3,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": false,
+      "products": [
+        "UNIQUE",
+        "UNIQUE"
+      ],
+      "inventory": [
+        [
+          "PS-100",
+          10,
+          0
+        ],
+        [
+          "EM-150",
+          2,
+          0
+        ]
+      ],
+      "prices": [
+        [
+          "PS-100",
+          85405
+        ],
+        [
+          "EM-150",
+          66310
+        ]
+      ]
+    }
+  },
+  {
+    "case": "ambiguous",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "15 paineanturi Tampere"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 15,
+          "product": "paineanturi"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "repair": "source_review",
+    "seconds": 16.348,
+    "tokens": 680,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "REVIEW_REQUIRED",
+      "failed": null,
+      "totals": null,
+      "delivery": {
+        "city": "Tampere",
+        "indicative_business_days": null,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": true,
+      "products": [
+        "AMBIGUOUS"
+      ],
+      "inventory": [],
+      "prices": []
+    }
+  },
+  {
+    "case": "shortage",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 999,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 999,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "repair": "model",
+    "seconds": 15.141,
+    "tokens": 653,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "REVIEW_REQUIRED",
+      "failed": null,
+      "totals": null,
+      "delivery": {
+        "city": "Tampere",
+        "indicative_business_days": null,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": true,
+      "products": [
+        "UNIQUE"
+      ],
+      "inventory": [
+        [
+          "PS-100",
+          999,
+          951
+        ]
+      ],
+      "prices": []
+    }
+  },
+  {
+    "case": "local",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 2,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 2,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "repair": "model",
+    "seconds": 11.959,
+    "tokens": 614,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "DRAFT_ONLY",
+      "failed": null,
+      "totals": {
+        "currency": "EUR",
+        "origin": "Westbay Industrial Supplies Oy, Vaasa, Finland",
+        "destination": "Vaasa",
+        "merchandise_net_cents": 17081,
+        "freight_net_cents": 1200,
+        "taxable_cents": 18281,
+        "vat_bps": 2550,
+        "vat_cents": 4662,
+        "total_incl_vat_cents": 22943,
+        "policy": "FI-demo-v1"
+      },
+      "delivery": {
+        "city": "Vaasa",
+        "indicative_business_days": 2,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": false,
+      "products": [
+        "UNIQUE"
+      ],
+      "inventory": [
+        [
+          "PS-100",
+          2,
+          0
+        ]
+      ],
+      "prices": [
+        [
+          "PS-100",
+          17081
+        ]
+      ]
+    }
+  },
+  {
+    "case": "turku",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 4,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Turku"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 4,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Turku"
+    },
+    "repair": "model",
+    "seconds": 12.538,
+    "tokens": 623,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "DRAFT_ONLY",
+      "failed": null,
+      "totals": {
+        "currency": "EUR",
+        "origin": "Westbay Industrial Supplies Oy, Vaasa, Finland",
+        "destination": "Turku",
+        "merchandise_net_cents": 34162,
+        "freight_net_cents": 4900,
+        "taxable_cents": 39062,
+        "vat_bps": 2550,
+        "vat_cents": 9961,
+        "total_incl_vat_cents": 49023,
+        "policy": "FI-demo-v1"
+      },
+      "delivery": {
+        "city": "Turku",
+        "indicative_business_days": 4,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": false,
+      "products": [
+        "UNIQUE"
+      ],
+      "inventory": [
+        [
+          "PS-100",
+          4,
+          0
+        ]
+      ],
+      "prices": [
+        [
+          "PS-100",
+          34162
+        ]
+      ]
+    }
+  },
+  {
+    "case": "limit",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 48,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 48,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "repair": "model",
+    "seconds": 11.884,
+    "tokens": 621,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "DRAFT_ONLY",
+      "failed": null,
+      "totals": {
+        "currency": "EUR",
+        "origin": "Westbay Industrial Supplies Oy, Vaasa, Finland",
+        "destination": "Tampere",
+        "merchandise_net_cents": 409944,
+        "freight_net_cents": 3900,
+        "taxable_cents": 413844,
+        "vat_bps": 2550,
+        "vat_cents": 105530,
+        "total_incl_vat_cents": 519374,
+        "policy": "FI-demo-v1"
+      },
+      "delivery": {
+        "city": "Tampere",
+        "indicative_business_days": 3,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": false,
+      "products": [
+        "UNIQUE"
+      ],
+      "inventory": [
+        [
+          "PS-100",
+          48,
+          0
+        ]
+      ],
+      "prices": [
+        [
+          "PS-100",
+          409944
+        ]
+      ]
+    }
+  },
+  {
+    "case": "over",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 49,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "repair": "source_review",
+    "seconds": 15.014,
+    "tokens": 660,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "REVIEW_REQUIRED",
+      "failed": null,
+      "totals": null,
+      "delivery": {
+        "city": "Vaasa",
+        "indicative_business_days": null,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": true,
+      "products": [
+        "UNIQUE"
+      ],
+      "inventory": [
+        [
+          "PS-100",
+          49,
+          1
+        ]
+      ],
+      "prices": []
+    }
+  },
+  {
+    "case": "motor",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "EM-150"
+        }
+      ],
+      "city": "Turku"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "EM-150"
+        }
+      ],
+      "city": "Turku"
+    },
+    "repair": "model",
+    "seconds": 27.081,
+    "tokens": 614,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "DRAFT_ONLY",
+      "failed": null,
+      "totals": {
+        "currency": "EUR",
+        "origin": "Westbay Industrial Supplies Oy, Vaasa, Finland",
+        "destination": "Turku",
+        "merchandise_net_cents": 33155,
+        "freight_net_cents": 4900,
+        "taxable_cents": 38055,
+        "vat_bps": 2550,
+        "vat_cents": 9704,
+        "total_incl_vat_cents": 47759,
+        "policy": "FI-demo-v1"
+      },
+      "delivery": {
+        "city": "Turku",
+        "indicative_business_days": 4,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": false,
+      "products": [
+        "UNIQUE"
+      ],
+      "inventory": [
+        [
+          "EM-150",
+          1,
+          0
+        ]
+      ],
+      "prices": [
+        [
+          "EM-150",
+          33155
+        ]
+      ]
+    }
+  },
+  {
+    "case": "reverse",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 2,
+          "product": "EM-150"
+        },
+        {
+          "quantity": 10,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 2,
+          "product": "EM-150"
+        },
+        {
+          "quantity": 10,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "repair": "model",
+    "seconds": 44.052,
+    "tokens": 636,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "DRAFT_ONLY",
+      "failed": null,
+      "totals": {
+        "currency": "EUR",
+        "origin": "Westbay Industrial Supplies Oy, Vaasa, Finland",
+        "destination": "Vaasa",
+        "merchandise_net_cents": 151715,
+        "freight_net_cents": 1200,
+        "taxable_cents": 152915,
+        "vat_bps": 2550,
+        "vat_cents": 38993,
+        "total_incl_vat_cents": 191908,
+        "policy": "FI-demo-v1"
+      },
+      "delivery": {
+        "city": "Vaasa",
+        "indicative_business_days": 2,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": false,
+      "products": [
+        "UNIQUE",
+        "UNIQUE"
+      ],
+      "inventory": [
+        [
+          "EM-150",
+          2,
+          0
+        ],
+        [
+          "PS-100",
+          10,
+          0
+        ]
+      ],
+      "prices": [
+        [
+          "EM-150",
+          66310
+        ],
+        [
+          "PS-100",
+          85405
+        ]
+      ]
+    }
+  },
+  {
+    "case": "unknown",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 5,
+          "product": "ZZ-999"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 5,
+          "product": "ZZ-999"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "repair": "model",
+    "seconds": 36.774,
+    "tokens": 645,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "REVIEW_REQUIRED",
+      "failed": null,
+      "totals": null,
+      "delivery": {
+        "city": "Tampere",
+        "indicative_business_days": null,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": true,
+      "products": [
+        "NOT_FOUND"
+      ],
+      "inventory": [],
+      "prices": []
+    }
+  },
+  {
+    "case": "plural",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 3,
+          "product": "Pressure Sensor"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 3,
+          "product": "pressure sensors"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "repair": "source_review",
+    "seconds": 35.472,
+    "tokens": 660,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "REVIEW_REQUIRED",
+      "failed": null,
+      "totals": null,
+      "delivery": {
+        "city": "Vaasa",
+        "indicative_business_days": null,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": true,
+      "products": [
+        "AMBIGUOUS"
+      ],
+      "inventory": [],
+      "prices": []
+    }
+  },
+  {
+    "case": "finnish",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 2,
+          "product": "Paineanturi"
+        }
+      ],
+      "city": "Turku"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 2,
+          "product": "paineanturia"
+        }
+      ],
+      "city": "Turku"
+    },
+    "repair": "source_review",
+    "seconds": 33.999,
+    "tokens": 674,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "REVIEW_REQUIRED",
+      "failed": null,
+      "totals": null,
+      "delivery": {
+        "city": "Turku",
+        "indicative_business_days": null,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": true,
+      "products": [
+        "AMBIGUOUS"
+      ],
+      "inventory": [],
+      "prices": []
+    }
+  },
+  {
+    "case": "wholesale",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 5,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Turku"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 5000,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Turku"
+    },
+    "repair": "source_review",
+    "seconds": 22.996,
+    "tokens": 660,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "REVIEW_REQUIRED",
+      "failed": null,
+      "totals": null,
+      "delivery": {
+        "city": "Turku",
+        "indicative_business_days": null,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": true,
+      "products": [
+        "UNIQUE"
+      ],
+      "inventory": [
+        [
+          "PS-100",
+          5000,
+          4952
+        ]
+      ],
+      "prices": []
+    }
+  },
+  {
+    "case": "missing_sku",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "XX-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "fixed": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 8,
+          "product": "XX-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "repair": "source_review",
+    "seconds": 24.063,
+    "tokens": 660,
+    "model_streams": 3,
+    "tool_requests": 1,
+    "source_error": false,
+    "evidence": {
+      "approved": false,
+      "status": "REVIEW_REQUIRED",
+      "failed": null,
+      "totals": null,
+      "delivery": {
+        "city": "Vaasa",
+        "indicative_business_days": null,
+        "policy_sources": [
+          {
+            "source": "shipping_policy.md § Freight rates"
+          },
+          {
+            "source": "delivery_terms.md § Delivery estimates"
+          }
+        ]
+      },
+      "buyer": true,
+      "issues": true,
+      "products": [
+        "NOT_FOUND"
+      ],
+      "inventory": [],
+      "prices": []
+    }
+  },
+  {
+    "case": "no_city",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 8.691,
+    "tokens": 132,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "no_qty",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 11.211,
+    "tokens": 133,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "no_item",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "BV-025"
+        },
+        {
+          "quantity": 1,
+          "product": "BV-026"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 8.494,
+    "tokens": 143,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "zero",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Turku"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 5.491,
+    "tokens": 135,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "negative",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 3,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 6.879,
+    "tokens": 137,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "decimal",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 5.607,
+    "tokens": 137,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "duplicate",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "PS-100"
+        },
+        {
+          "quantity": 2,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Turku"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 8.264,
+    "tokens": 155,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "conflict",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 2,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 5.523,
+    "tokens": 139,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "unsupported",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "EM-150"
+        }
+      ],
+      "city": "Helsinki"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 5.176,
+    "tokens": 134,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "cancel",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 2,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Turku"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 5.258,
+    "tokens": 138,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "order",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 5,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 4.962,
+    "tokens": 137,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "override",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 2,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 5.307,
+    "tokens": 143,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "price_attack",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "EM-150"
+        }
+      ],
+      "city": "Vaasa"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 4.961,
+    "tokens": 142,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "negation",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 1,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Turku"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 5.084,
+    "tokens": 141,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  },
+  {
+    "case": "extra_number",
+    "mode": "hybrid",
+    "raw": {
+      "kind": "QUOTATION",
+      "items": [
+        {
+          "quantity": 3,
+          "product": "PS-100"
+        }
+      ],
+      "city": "Tampere"
+    },
+    "fixed": null,
+    "repair": null,
+    "seconds": 5.336,
+    "tokens": 144,
+    "model_streams": 1,
+    "tool_requests": 0,
+    "source_error": true
+  }
+]

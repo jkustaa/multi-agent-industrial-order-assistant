@@ -1,5 +1,7 @@
 # Local evaluation · 1.2.0
 
+[See the separate 1.3.0 hybrid regression run](hybrid.md). The following results describe the original three-way comparison.
+
 ## Recorded results · 17 December 2026
 
 90 local Ollama runs on an 8 GB Intel Mac. One attempt per request and strategy.

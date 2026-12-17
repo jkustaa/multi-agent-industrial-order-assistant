@@ -29,6 +29,7 @@ jobs:
           AWS_EC2_METADATA_DISABLED: "true"
         run: |
           uv run --locked python scripts/score_trials.py
+          uv run --locked python scripts/score_trials.py --hybrid
           uv run --locked python scripts/claude_probe.py
           node --check site/evaluation.js
       - run: docker compose config --quiet

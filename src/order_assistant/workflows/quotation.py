@@ -142,6 +142,7 @@ def run(
     dispatch=None,
     stock_lookup=None,
     require_qa_advisory=True,
+    pricing_guard=None,
 ):
     start = perf_counter()
     dispatch = dispatch or specialist
@@ -186,6 +187,8 @@ def run(
                         execution=lookup["execution"],
                     )
                 )
+        holds = pricing_guard(out) if pricing_guard else []
+        if out["inventory"] and not holds:
             out["pricing"] = dispatch(
                 "pricing", lambda: d.price(out["inventory"], out["customer"]), trace
             )
@@ -200,7 +203,7 @@ def run(
         out["totals"] = totals(out["pricing"], out["delivery"])
 
         def audit_result():
-            issues = d.audit(out)
+            issues = d.audit(out) + holds
             if delivery_context is not None and len(out["delivery"]["policy_sources"]) != 2:
                 issues.append("Check missing delivery policy evidence")
             if out["totals"] is None:

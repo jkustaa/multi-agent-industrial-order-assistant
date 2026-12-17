@@ -49,6 +49,16 @@ def model(provider=OllamaModel):
     )
 
 
+CITIES = {
+    "tampere": "Tampere",
+    "tampereelle": "Tampere",
+    "vaasa": "Vaasa",
+    "vaasaan": "Vaasa",
+    "turku": "Turku",
+    "turkuun": "Turku",
+}
+
+
 def verify(text, doc):
     if doc.kind != "QUOTATION" or not re.search(
         r"\b(quotation|quote|tarjous|tarjousta|tarjouksen|tarjouspyyntö)\b", text, re.I
@@ -58,16 +68,8 @@ def verify(text, doc):
         r"\b(cancel|peru|perutaan|tilaan|do not|älä|instead|sijasta|ignore)\b", text, re.I
     ):
         raise ValueError("Check conflicting instructions")
-    cities = {
-        "tampere": "Tampere",
-        "tampereelle": "Tampere",
-        "vaasa": "Vaasa",
-        "vaasaan": "Vaasa",
-        "turku": "Turku",
-        "turkuun": "Turku",
-    }
-    found = {cities[w] for w in re.findall(r"\w+", text.casefold()) if w in cities}
-    city = cities.get(doc.city.casefold())
+    found = {CITIES[w] for w in re.findall(r"\w+", text.casefold()) if w in CITIES}
+    city = CITIES.get(doc.city.casefold())
     if not city or found != {city}:
         raise ValueError("Missing or conflicting delivery city")
     lines = []
@@ -109,8 +111,49 @@ def extract(text):
     return Document.model_validate_json(str(result).strip())
 
 
-def reconcile(text, doc):
-    """Recover a single literal Finnish line only for ambiguous catalog matches."""
+def literal_quote(text):
+    """Consume the whole request. Never select one of several possible matches."""
+    if not 1 <= len(text) <= 800:
+        raise ValueError("Invalid request length")
+    source = " ".join(text.split())
+    match = re.fullmatch(
+        r"(?:(?:hi|hello|hei)[!,]? )?(?:please (?:provide a )?|pyydän )?"
+        r"(?:quotation(?: for)?|quote|tarjouspyyntö|tarjouksen|tarjousta|tarjous):? "
+        r"(.+?) (?:for delivery to |to )?([a-zäöå]+)\.?",
+        source,
+        re.I,
+    )
+    if not match or match[2].casefold() not in CITIES:
+        raise ValueError("Unsupported quotation format")
+    items = []
+    for raw in re.split(r" (?:and|ja) |, ", match[1], flags=re.I):
+        line = re.fullmatch(
+            r"([1-9][0-9]{0,5}) (?:(?:units? of|pcs|kpl) )?([a-z]+-[0-9]+|[a-zäöå]+(?:[ -][a-zäöå]+)*)",
+            raw,
+            re.I,
+        )
+        if not line:
+            raise ValueError("Expected a complete quantity and product")
+        items.append(Item(quantity=int(line[1]), product=line[2]))
+    literal = Document(kind="QUOTATION", items=items, city=CITIES[match[2].casefold()])
+    verify(source, literal)
+    return literal
+
+
+def reconcile(text, doc, *, literal=False):
+    """Keep the original workflow unchanged unless full literal checking is requested."""
+    if literal:
+        if doc.kind != "QUOTATION":
+            raise ValueError("Unexpected document intent")
+        source = literal_quote(text)
+        try:
+            actual, city = verify(text, doc)
+        except ValueError:
+            return source, "source_review"
+        expected = [(item.product.casefold(), item.quantity) for item in source.items]
+        if city != source.city or [(sku.casefold(), qty) for sku, qty in actual] != expected:
+            return source, "source_review"
+        return doc, "model"
     try:
         verify(text, doc)
         return doc, "model"

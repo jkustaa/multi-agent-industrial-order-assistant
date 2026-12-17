@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 · 2026-12-17
+
+- Added optional hybrid processing to the local form with the same customer and approval path.
+- Require complete source agreement for pricing. Preserve review details without a price or decision key.
+- [Rechecked the four missed reviews](docs/hybrid.md) and all 30 hybrid cases with local Ollama.
+
 ## 1.2.0 · 2026-12-17
 
 - Compare 30 synthetic requests across three existing strategies using an independent reference and Strands Evals.

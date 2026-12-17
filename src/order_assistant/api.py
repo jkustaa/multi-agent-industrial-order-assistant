@@ -14,9 +14,10 @@ from order_assistant import decisions, history
 from order_assistant.observability.activity import stream_quote
 from order_assistant.observability.telemetry import RequestLog, invalid_request, record
 from order_assistant.rag.quotation import policies
+from order_assistant.workflows import compact
 from order_assistant.workflows.structured_quote import run
 
-app = FastAPI(title="Industrial Order Assistant", version="1.2.0")
+app = FastAPI(title="Industrial Order Assistant", version="1.3.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "api"])
 app.add_middleware(RequestLog)
 app.add_exception_handler(RequestValidationError, invalid_request)
@@ -27,6 +28,7 @@ busy = Lock()
 
 class QuoteRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    workflow: Literal["multi", "hybrid"] = "multi"
     message: str = Field(min_length=1, max_length=800)
     email: str = Field(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -64,7 +66,8 @@ def quote(request: QuoteRequest) -> Draft:
         record("quote_result", outcome="BUSY")
         raise HTTPException(409, "Quotation already running")
     try:
-        result = run(request.message, request.email, delivery_context=policies)
+        runner = compact.run if request.workflow == "hybrid" else run
+        result = runner(request.message, request.email, delivery_context=policies)
         if result.get("failed") or result.get("approved") is not False:
             raise ValueError("Invalid workflow outcome")
         draft = Draft.model_validate(result)
@@ -72,9 +75,23 @@ def quote(request: QuoteRequest) -> Draft:
             draft.issues or not draft.totals or (draft.audit or {}).get("audit_status") != "CLEAR"
         ):
             raise ValueError("Inconsistent draft")
-        draft.decision_id = decisions.remember(draft, result.get("customer"))
+        if request.workflow == "hybrid" and draft.status == "REVIEW_REQUIRED":
+            draft.pricing = draft.totals = None
+        else:
+            if request.workflow == "hybrid" and (
+                result.get("intake", {}).get("extraction_method") != "model"
+                or not result.get("customer")
+                or not draft.pricing
+            ):
+                raise ValueError("Unverified hybrid draft")
+            draft.decision_id = decisions.remember(draft, result.get("customer"))
         record("quote_result", outcome=draft.status)
         return draft
+    except compact.SourceConflict:
+        record("quote_result", outcome="INVALID_SOURCE")
+        raise HTTPException(
+            422, "Use a complete quote with quantities, product codes and one delivery city."
+        ) from None
     except Exception as exc:
         record("quote_result", outcome="FAILED")
         logging.getLogger(__name__).error("Quotation failed (%s)", type(exc).__name__)

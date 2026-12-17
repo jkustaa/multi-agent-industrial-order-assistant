@@ -132,6 +132,16 @@ Text-based PDF, EML and TXT uploads are supported within [document limits](docs/
 Generated documents use [stored amounts and current labels](docs/exports.md).
 Model responses may vary. CPU inference can take several minutes.
 
+## Optional hybrid workflow · v1.3.0
+
+Choose **Hybrid** in the local quote form. Multi-agent remains the default.
+Use exact product codes and one destination. When the source and extraction
+disagree, the hybrid workflow can explain a stock or catalog issue without
+issuing a price or approval key. Explicit confirmation is still required.
+
+[Four failures, safeguards and replay](docs/hybrid.md) · 30/30 regression
+targets, including 15 deliberate stops. Raw model accuracy remained 9/15.
+
 ## Local benchmark · v1.2.0
 
 [Explore the 90 trials](https://jkustaa.github.io/multi-agent-industrial-order-assistant/benchmarks.html)

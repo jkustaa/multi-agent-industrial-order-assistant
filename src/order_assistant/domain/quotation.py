@@ -150,6 +150,8 @@ def audit(draft):
     else:
         if any(r["shortage"] for r in draft["inventory"]):
             issues.append("Insufficient stock")
-        if price(draft["inventory"], draft["customer"]) != draft["pricing"]:
+        if draft["pricing"] is None:
+            issues.append("Pricing pending")
+        elif price(draft["inventory"], draft["customer"]) != draft["pricing"]:
             issues.append("Price mismatch")
     return issues

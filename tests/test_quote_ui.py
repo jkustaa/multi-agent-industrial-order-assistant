@@ -83,3 +83,38 @@ def test_offline_bedrock_is_labelled():
     app.run()
     assert not app.exception
     assert any("Simulated Amazon Bedrock" in item.value for item in app.info)
+
+
+def test_hybrid_selection_and_uncertain_draft(monkeypatch):
+    import json
+    from contextlib import contextmanager
+
+    sent = []
+
+    @contextmanager
+    def stream(self, method, url, **kwargs):
+        sent.append(kwargs["json"])
+        review = dict(
+            status="REVIEW_REQUIRED",
+            decision_id=None,
+            products=[],
+            issues=["Check stock"],
+            seconds=1,
+            inventory=[dict(sku="PS-100", requested=65, available=48, shortage=17)],
+        )
+        yield httpx.Response(200, text=json.dumps({"draft": review}) + "\n")
+
+    monkeypatch.setattr(httpx.Client, "stream", stream)
+    app = AppTest.from_file(str(UI)).run()
+    choice = next(r for r in app.radio if r.label == "Workflow")
+    assert choice.value == "Multi-agent"
+    choice.set_value("Hybrid")
+    next(b for b in app.button if b.label == "Create draft").click().run()
+    assert not app.exception
+    assert sent[0]["workflow"] == "hybrid"
+    assert not any(b.label == "Approve and reserve stock" for b in app.button)
+    assert any("Short by 17" in t.value for t in app.text)
+    assert not any("Restart FastAPI" in w.value for w in app.warning)
+    next(b for b in app.button if b.label == "Edit request").click().run()
+    assert not app.exception
+    assert next(r for r in app.radio if r.label == "Workflow").value == "Hybrid"

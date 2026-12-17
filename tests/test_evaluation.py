@@ -44,3 +44,20 @@ def test_wrong_shortage_cannot_pass_even_with_review():
     assert assess("over", doc, out) == "review_mismatch"
     out["inventory"][0][-1] = 1
     assert assess("over", doc, out) == "pass"
+
+
+def test_hybrid_release_evidence():
+    import json
+    from pathlib import Path
+
+    records = json.loads((Path(__file__).parents[1] / "docs/hybrid.json").read_text())
+    scores = replay(records, ("hybrid",))
+    for row, score in zip(records, scores, strict=True):
+        assert score["correct"], score["case"]
+        if score["target"] == "draft":
+            assert row["repair"] == "model"
+            assert row["evidence"]["approved"] is False
+        elif score["target"] == "reject":
+            assert row["source_error"] and not row.get("evidence")
+        else:
+            assert not row["evidence"]["prices"] and row["evidence"]["totals"] is None

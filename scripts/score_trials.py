@@ -90,14 +90,14 @@ def evaluate(row):
         tokens=row.get("tokens"),
         tools=row.get("tool_requests"),
         streams=row.get("model_streams"),
-        recovery=row.get("repair") == "source_ambiguous",
+        recovery=row.get("repair") in ("source_ambiguous", "source_review"),
         failed=bool(out.get("failed") or not out),
     )
 
 
-def replay(rows):
-    if len(rows) != len(GOLD) * 3 or {(r["case"], r["mode"]) for r in rows} != {
-        (c, m) for c in GOLD for m in MODES
+def replay(rows, modes=MODES):
+    if len(rows) != len(GOLD) * len(modes) or {(r["case"], r["mode"]) for r in rows} != {
+        (c, m) for c in GOLD for m in modes
     }:
         raise ValueError("Expected one trial per request and strategy")
     return [evaluate(r) for r in rows]
@@ -126,16 +126,22 @@ def main():
     parser.add_argument(
         "--run-log", type=Path, help="Original synthetic sweep stdout for provenance verification"
     )
-    parser.add_argument("--input", type=Path, default=SNAPSHOT)
+    parser.add_argument("--input", type=Path)
+    parser.add_argument(
+        "--hybrid", action="store_true", help="Check the separate hybrid regression run"
+    )
     parser.add_argument(
         "--publish-files",
         action="store_true",
         help="Replace local synthetic snapshot and site data",
     )
     args = parser.parse_args()
+    modes = ("hybrid",) if args.hybrid else MODES
+    destination = ROOT / "docs/hybrid.json" if args.hybrid else SNAPSHOT
+    args.input = args.input or destination
     original = json.loads(args.input.read_text())
     rows = [snapshot(r) for r in original]
-    scores = replay(rows)
+    scores = replay(rows, modes)
     js = "const trials = " + json.dumps(scores, ensure_ascii=False, indent=2) + ";\n"
     if args.publish_files:
         if not args.run_log:
@@ -145,7 +151,7 @@ def main():
             for line in args.run_log.read_text().splitlines()
             if line.startswith('{"round":')
         ]
-        if logged != original or replay(original) != scores:
+        if logged != original or replay(original, modes) != scores:
             raise SystemExit("Evidence mismatch")
         if not all(
             r["seconds"] > 0
@@ -157,23 +163,33 @@ def main():
             for r in original
         ):
             raise SystemExit("Incomplete measurements")
-        SNAPSHOT.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
-        SITE.write_text(js)
+        destination.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
+        if not args.hybrid:
+            SITE.write_text(js)
     elif args.input == SNAPSHOT and SITE.read_text() != js:
         raise SystemExit("Site and replay disagree")
-    for mode in MODES:
+    for mode in modes:
         group = [r for r in scores if r["mode"] == mode]
         print(
             mode,
             {
                 key: sum(r[key] is True for r in group)
-                for key in ("raw", "repaired", "final", "correct", "recovery", "failed")
+                for key in ("raw", "repaired", "final", "correct", "recovery")
             },
+        )
+        print(
+            "Source blocks",
+            sum(r["actual"] == "reject" for r in group),
+            "Technical failures",
+            sum(r["actual"] == "technical" for r in group),
         )
         for key in ("seconds", "tokens", "tools"):
             values = [r[key] for r in group if r[key] is not None]
             print(key, len(values), median(values) if values else None, sum(values))
         print([(r["case"], r["actual"], r["reason"]) for r in group if not r["correct"]])
+
+    if args.hybrid and not all(s["correct"] for s in scores):
+        raise SystemExit("Hybrid regression targets missed")
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@ uv run --locked ruff check src scripts tests ui
 uv run --locked ruff format --check src scripts tests ui
 PYTHONPATH=src uv run --locked python -m pytest -q -rs tests
 PYTHONPATH=src uv run --locked python scripts/score_trials.py
+PYTHONPATH=src uv run --locked python scripts/score_trials.py --hybrid
 PYTHONPATH=src uv run --locked python scripts/claude_probe.py
 node --check site/evaluation.js
 docker compose config --quiet

@@ -180,6 +180,16 @@ if "draft" not in state:
         st.info(message or "Choose up to five products above.")
         st.caption("Confirm the street address and postal code after reviewing the draft.")
     with st.form("quote"):
+        workflow = st.radio(
+            "Workflow",
+            ["Multi-agent", "Hybrid"],
+            index=int(state.get("draft_workflow") == "Hybrid"),
+            horizontal=True,
+            key="workflow_choice",
+        )
+        st.caption(
+            "Hybrid requires exact codes and one city. Example: Quote 2 PS-100 to Vaasa. Corrections require review and cannot be approved."
+        )
         email = st.text_input("Customer email", value=state.email)
         if mode == "Paste text":
             message = st.text_area("Request", value=state.message, height=152, max_chars=800)
@@ -217,7 +227,11 @@ if "draft" not in state:
                     with client.stream(
                         "POST",
                         ORDER_API_URL + "/v1/quotations/stream",
-                        json={"message": state.message, "email": state.email},
+                        json={
+                            "message": state.message,
+                            "email": state.email,
+                            "workflow": "hybrid" if workflow == "Hybrid" else "multi",
+                        },
                     ) as response:
                         if response.is_success:
                             for line in response.iter_lines():
@@ -235,6 +249,7 @@ if "draft" not in state:
                     if source:
                         result["draft"]["document_source"] = source
                     state.events = events
+                    state.draft_workflow = workflow
                     state.draft = result["draft"]
                     st.rerun()
                 else:
@@ -242,7 +257,11 @@ if "draft" not in state:
                         {
                             404: "Restart FastAPI to enable activity streaming.",
                             409: "Another quote is running. Try again shortly.",
-                            422: "Check the customer email and request.",
+                            422: (
+                                "Check the customer email. Use a complete request such as Quote 2 PS-100 to Vaasa."
+                                if workflow == "Hybrid"
+                                else "Check the customer email and request."
+                            ),
                         }.get(
                             result.get("error"),
                             "Could not verify the draft. Check the request and service.",
@@ -268,6 +287,12 @@ elif provider == "bedrock":
     st.caption("QA model provider · Amazon Bedrock")
 if draft["status"] == "REVIEW_REQUIRED":
     st.warning("Review required. Check the request before continuing.")
+    if state.get("draft_workflow") == "Hybrid":
+        for line in draft["inventory"]:
+            if line["shortage"]:
+                st.text(
+                    f"{line['sku']} · Requested {line['requested']} · Available {line['available']} · Short by {line['shortage']}"
+                )
     for issue in draft["issues"]:
         st.text(issue)
     for product in draft["products"]:
@@ -328,7 +353,10 @@ if draft["status"] == "DRAFT_ONLY" and not state.get("receipt"):
     )
 key = draft.get("decision_id")
 if not key:
-    st.warning("Restart FastAPI and create a fresh draft to enable decisions.")
+    if draft["status"] == "REVIEW_REQUIRED":
+        st.info("Edit the request to resolve the review. This result cannot be approved.")
+    else:
+        st.warning("Restart FastAPI and create a fresh draft to enable decisions.")
 if state.get("receipt"):
     receipt = state.receipt
     if receipt["status"] == "CLOSED":

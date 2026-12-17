@@ -112,10 +112,10 @@ def main():
                     rows.append(row)
                     report(folder, rows)
                     print(json.dumps(row), flush=True)
-    if args.all_cases and args.repeat == 1 and tuple(args.modes) == tuple(MODES):
+    if args.all_cases and args.repeat == 1 and tuple(args.modes) in (tuple(MODES), ("hybrid",)):
         from score_trials import replay
 
-        if all(r["correct"] for r in replay(rows)):
+        if all(r["correct"] for r in replay(rows, args.modes)):
             return
         raise SystemExit("Some reference targets missed. Replay results.json for details.")
     if any(r["verdict"] != "pass" for r in rows):
